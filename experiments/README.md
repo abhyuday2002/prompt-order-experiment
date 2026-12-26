@@ -23,3 +23,7 @@ Run each script from inside its own folder. Many of them overwrite the saved res
 
 The text features in studies 06 and 08 were computed from the interface translations of GIMP, GTK, Inkscape, GLib, Thunar and
 KIO, credited to those projects' translators. Only the numbers are included, not the messages.
+
+**About the history.** Before this repository was published, a folder of older notes that included some of those projects'
+messages was removed from every commit. Commit dates and order are unchanged, so the plans for studies 09 and 10 still appear
+before their results.
