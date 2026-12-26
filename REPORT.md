@@ -1,51 +1,33 @@
-# Research handoff
+# Full report
 
-26 December 2026
+Every study, result and caveat. For the short version, see the [README](README.md). For the code, see the [guide to the studies](experiments/README.md).
 
-> **Update, later on 26 December 2026.** The pretrained test recommended below has been run. Sections 1 to 10 describe the
-> project before it. Current state:
->
-> - [Study 09](experiments/09_qwen_order), Qwen2.5 on SST-2: PARITY had 39.1% less score variance than HALF at 0.5B and
->   9.6% at 1.5B (borderline) with 8 examples. The supplied A/B prompt left the 0.5B model at chance, so the study uses word labels.
-> - [Study 10](experiments/10_schedule_landscape), two model families and three tasks with 16 examples: PARITY, HALF and
->   Recursive tied on average and beat four random orders by about 29%. PARITY against HALF ranged from 37.5% less
->   variance to more than twice as much, depending on the model and task.
-> - The supported claim is that the contrast identity shows which orders cancel noise and that the best schedule depends
->   on the model and task. PARITY is not the best schedule in general, and neither study shows an accuracy gain over HALF.
->
-> **To do**
->
-> 1. Paper draft: not updated. It needs both studies, the narrower claim, and related work on
->    [Batch-ICL](https://arxiv.org/abs/2401.06469), [permutation self-consistency](https://arxiv.org/abs/2310.07712) and
->    [PCFJudge](https://arxiv.org/abs/2603.20562).
-> 2. Test two exploratory leads on fresh data: picking a schedule from about 20 calibration queries, and predicting when
->    HALF wins from how much of the order effect flips sign under reversal.
-> 3. Complete the thin cells of study 10, listed in its README, and add larger models.
+**Question.** When a model reads the same labeled examples in different orders, how should four passes be spent to estimate its average score?
 
-## Start here
+**Answer so far.** Use a planned schedule instead of random shuffles, but don't expect one plan to be best everywhere.
 
-**Research question.** When a model reads the same labeled examples in different orders, how should we spend four forward passes to estimate its average scores? How does the way the model represents position affect the answer?
+| Setting | PARITY against HALF, relative variance reduction |
+|---|---|
+| Memory model, 128 facts | 31.7%, with 0.96 points higher accuracy |
+| Small Transformers trained from scratch | About 9.3%, falling to 1.3-1.6% with an attention distance penalty |
+| Pretrained Qwen2.5 on SST-2, 8 examples | 39.1% at 0.5B, a borderline 9.6% at 1.5B |
+| Four pretrained models, three tasks, 16 examples | No difference on average, large differences in both directions |
 
-**Current answer.** Our four-order schedule, PARITY, helped most in overloaded delta-rule memory. On 128-fact recall it reduced score variance by 31.66% and raised accuracy by 0.956 percentage points against a strong four-pass alternative, HALF. In a controlled experiment on small causal Transformers, the variance advantage fell from about 9.3% to 1.3–1.6% when a distance penalty was enabled. Accuracy changed very little. A larger Transformer gave inconclusive results. The next high-value test is a frozen pretrained language model on real tokenized prompts.
+Studies 01 to 08 are exploratory. Studies 09 and 10 had their main tests fixed before the data was collected.
 
-This handoff reconstructs the research conversation and decisions from the saved work. It is a summary, not a verbatim chat export. The papers are exploratory AI-assisted drafts. The most recent Transformer results have their own supplement and have yet to be integrated into the ACL-style draft.
+**Contents:** [how the project developed](#how-the-project-developed) · [how to read the measurements](#how-to-read-the-measurements) · [what the evidence supports](#what-the-evidence-supports) · [what's next](#whats-next)
 
-- Read the [ACL-style draft](papers/Beyond_Reversal.pdf) for the method, proofs and original experiments.
-- Read the [Transformer supplement](papers/Transformer_Stress_Test.pdf) for the latest experiments. The 32-repeat analysis on page 2 is the best estimate of the effect of toggling the distance penalty.
-- Open [replication.csv](archive/Additional/Tables/replication.csv) to inspect that result seed by seed. Look at the two rows named **interaction_pp**.
-- For a new machine, follow the [setup guide](README.md#quick-start). To give another assistant the project, send this repository with [the continuation prompt](RESUME_PROMPT.txt).
-
-## What changed over the conversation
+## How the project developed
 
 ### 1. From a needle test to a controlled swap
 
-We started by asking what research was feasible on CPU. The initial ideas were attention versus state-space models and needle-in-a-haystack retrieval across increasing context lengths. The goal was a result worth sharing, ideally a paper, with an emphasis on original experiments. A generic comparison would mix up many causes of failure. We narrowed the question to a change with a known correct answer. Keep the same target, query and distractors. Change only the order in which the distractors arrive.
+The first idea was to compare attention with state-space models on needle-in-a-haystack retrieval, using only a CPU. A generic comparison would mix up many causes of failure, so we narrowed the question to a change with a known correct answer. Keep the same target, query and distractors. Change only the order in which the distractors arrive.
 
 We worked with associative memory and a diagonal recurrence. No full Mamba/S6 training run or head-to-head pretrained long-context benchmark was completed. Early lengths count key–value writes. Later lengths count demonstration records or feature positions.
 
-**First pilot.** An untrained memory had 64 key dimensions and 16 output classes. Each write added the outer product of a key and its residual prediction error. Two distractor keys were individually orthogonal to the query. A third key between them could still pass information from a distractor into the queried direction. We varied that bridge and checked an exact expression for the score difference. At length 128 the disconnected, random and aligned cases produced 0, 252 and 998 changed decisions respectively, each out of 5,000 matched pairs. The first table was regenerated during packaging in [replayed_retrieval_swap.csv](archive/Additional/Tables/replayed_retrieval_swap.csv).
+**First pilot.** An untrained memory had 64 key dimensions and 16 output classes. Each write added the outer product of a key and its residual prediction error. Two distractor keys were individually orthogonal to the query. A third key between them could still pass information from a distractor into the queried direction. We varied that bridge and checked an exact expression for the score difference. At length 128 the disconnected, random and aligned cases produced 0, 252 and 998 changed decisions respectively, each out of 5,000 matched pairs. See [retrieval_swap_results.csv](experiments/01_swaps/retrieval_swap_results.csv).
 
-**Multi-hop check.** Ten seeds supplied 2,000 pairs per condition and background count. With 20 background writes, connected paths of one through four hops changed 2,019, 1,004, 448 and 227 answers out of 20,000 each. Both cut-path controls changed zero. Each added designed link multiplied the analytic score difference by −0.48. Background counts matched across hops, total lengths differed. The early effect was deliberately constructed, so its size is specific to that geometry. Rerunning the original follow-up reproduced the archived CSV byte for byte.
+**Multi-hop check.** Ten seeds supplied 2,000 pairs per condition and background count. With 20 background writes, connected paths of one through four hops changed 2,019, 1,004, 448 and 227 answers out of 20,000 each. Both cut-path controls changed zero. Each added designed link multiplied the analytic score difference by −0.48. Background counts matched across hops, total lengths differed. The early effect was deliberately constructed, so its size is specific to that geometry.
 
 ### 2. Training small memories and identifying a measurement trap
 
@@ -85,7 +67,7 @@ With 128 records, PARITY fixes the middle item in 19,840 triples versus 83,328 u
 
 **Model-specific result.** For a single delta recurrence with fixed item-local gates, a fixed query, linear readout and write scale t, PARITY agrees with the eight-order mean through degree three in t. HALF agrees through degree two. The excess variance over the full orbit scales as O(t⁸) versus O(t⁶) near zero. This argument does not extend automatically to contextual Transformer layers. An eight-key counterexample enumerated all 40,320 orders. At gate 1 the variances were 0.02229 for HALF and 0.02354 for PARITY. At gate 0.5 the order of the two methods reversed.
 
-### 6. Results in the ACL-style draft
+### 6. PARITY against HALF on memories and text features
 
 | Task | HALF accuracy | PARITY accuracy | Relative variance reduction |
 |---|---:|---:|---:|
@@ -102,14 +84,14 @@ We also checked all seven masks, noisy queries, independent high-pass references
 
 ### 7. Two small GPT pilots
 
-- **Synthetic banking requests.** Ten fresh GPT-6-luna agent calls classified the same 16 messages after eight demonstrations. The first eight orders produced some disagreement on queries 9, 11 and 13. A repeated 000 order changed no answers. A repeated 111 changed answers 11 and 13. HALF and PARITY gave the same majority answers. There were no gold labels. Order_Pilot includes the prompts in code and the observed responses.
-- **Spanish software messages.** Eight further GPT-6-luna calls each classified 32 queries jointly after 16 labeled examples. Individual runs got 20–26 correct and 11 queries had some disagreement. HALF got 25 correct. PARITY had three ties and 24.5 expected correct under uniform tie breaking. The labels were W for Inkscape, Z for GLib, X for Thunar and Q for KIO. The eight saved input bodies are in **archive/Additional/Spanish_pilot**. Answers and gold labels are in the Transformer archive as **gpt.txt** and **truth.txt**.
+- **Synthetic banking requests** ([study 07](experiments/07_order_pilot)). Ten fresh GPT-6-luna calls classified the same 16 messages after eight demonstrations. The first eight orders produced some disagreement on queries 9, 11 and 13. A repeated 000 order changed no answers. A repeated 111 changed answers 11 and 13. HALF and PARITY gave the same majority answers. There were no gold labels.
+- **Spanish software messages.** Eight further GPT-6-luna calls each classified 32 queries jointly after 16 labeled examples. Individual runs got 20–26 correct and 11 queries had some disagreement. HALF got 25 correct. PARITY had three ties and 24.5 expected correct under uniform tie breaking. The labels were W for Inkscape, Z for GLib, X for Thunar and Q for KIO. Answers and gold labels are in **experiments/08_transformers** as **gpt.txt** and **truth.txt**. The prompts are left out because they contain the applications' own messages.
 
-These 416 individual label outputs came from 18 batched agent calls. They are correlated and subject to run-to-run variability. They do not provide model logits or a controlled causal estimate of ordering effects. The separate pretrained-model runner has only passed offline checks.
+These 416 individual label outputs came from 18 batched calls. They are correlated and subject to run-to-run variability. They do not provide model logits or a controlled causal estimate of ordering effects.
 
 ### 8. Training and testing Transformers on CPU
 
-The final research push tested whether the phenomenon extended beyond a small recurrent memory. We used the projected text features, randomly reassigned language labels in each episode, kept evaluation sources outside training, and masked queries from each other. Each query could read the support and itself. We implemented gradients in NumPy and checked them numerically, including a smaller finite-difference step for the large ReLU network. The independent variable in the intervention below is the attention distance penalty.
+The next step tested whether the phenomenon extended beyond a small recurrent memory. We used the projected text features, randomly reassigned language labels in each episode, kept evaluation sources outside training, and masked queries from each other. Each query could read the support and itself. We implemented gradients in NumPy and checked them numerically, including a smaller finite-difference step for the large ReLU network. The independent variable in the intervention below is the attention distance penalty.
 
 | Family | Checkpoints | Model and training setup |
 |---|---:|---|
@@ -129,7 +111,7 @@ The 20 new models account for 496,000 training episodes with reuse. They are cla
 
 The invariant model showed only numerical noise. On a separate single-order check at 128 examples, the larger model went from 93.55% with intact labels to 12.64% after reassigning labels among demonstrations while preserving counts. Chance was 12.5%. The model used the demonstration mapping. At 512 supports the larger model scored 94.43% under PARITY and 94.58% under HALF. With only 12 sets per seed, neither the direct variance comparison nor the cube decomposition distinguished them clearly.
 
-**Why more than one number appears in the chat.** The early roughly 9% figure for the no-penalty model was a ratio of means. The main table gives 11.74% as a mean of within-seed ratios. A later 9.29% is from a separate direct replication with 32 starting orders. The three estimates are different summaries or draws. Use the last one for the matched bias intervention.
+**Three estimates of one effect.** The early roughly 9% figure for the no-penalty model was a ratio of means. The main table gives 11.74% as a mean of within-seed ratios. A later 9.29% is from a separate direct replication with 32 starting orders. The three estimates are different summaries or draws. Use the last one for the matched bias intervention.
 
 ### 9. Holding the model fixed and changing the distance penalty
 
@@ -142,7 +124,7 @@ We took ten small causal checkpoints and tested distance multipliers 0, 1/16, 1/
 
 All ten checkpoints showed a smaller relative variance advantage with the penalty enabled. In these four cells, the absolute mean accuracy gap between HALF and PARITY never exceeded 0.021 percentage points. The central observation concerns **score stability**. Toggling a bias can induce distribution shift. The same checkpoints and applications were reused, so the replication tests fresh draws rather than broad model transfer.
 
-### 10. Compute and memory
+### 10. Compute and memory for studies 01 to 08
 
 The runtime exposed nine logical CPUs, an Intel Xeon Platinum 8573C identifier and roughly 9.7 GiB of RAM. Training used at most five worker processes with one BLAS thread each. The original logs show roughly 66 seconds for the 15 small models and 151 seconds for the five larger models. These are environment-specific wall times. No external GPU, paid model API or pretrained weights were used in these CPU runs.
 
@@ -160,6 +142,40 @@ The final run used 12,408 demonstrations in two positions each and eight isolate
 
 **Accounting.** The main study scored 3,563,520 query-order combinations. The small-model multiplier sweep added 1,638,400, the 512-support extension added 30,720 and the 32-repeat replication added 5,242,880. The resulting 10,475,520 count excludes controls and timing benchmarks. Many scores share queries, records, orders or weights. For paired model intervals the statistical unit was a seed summary, five per family. The source-ID summary used languages. Intervals are exploratory, with no multiple-testing correction.
 
+### 11. First test on pretrained language models
+
+[Study 09](experiments/09_qwen_order) used frozen Qwen2.5 models on SST-2 film reviews, scoring the next-token logits of the two label words. The question counts, main comparison and decision rule were [fixed first](experiments/09_qwen_order/PROTOCOL.md).
+
+| Model and prompt | PARITY's variance reduction against HALF | Against four random orders |
+|---|---:|---:|
+| 0.5B, 8 examples, primary | 39.1% [32.2, 45.6] | 59.0% [55.6, 62.4] |
+| 1.5B, 8 examples, primary | 9.6% [0.1, 18.2] | 43.2% [38.7, 47.4] |
+| 0.5B, 16 examples, secondary | 27.9% [18.5, 36.6] | 31.3% [24.5, 37.8] |
+| 1.5B, 16 examples, secondary | 18.6% [12.1, 24.7] | 22.9% [14.9, 30.2] |
+
+Intervals are 97.5% for the two primary comparisons with HALF and 95% elsewhere. The 1.5B primary result is borderline: its lower limit dips just below zero for some bootstrap seeds. Accuracy did not improve over HALF, and at 1.5B with 8 examples it was 0.56 points lower [0.06, 1.06]. PARITY showed no advantage over Recursive, a third planned schedule that differs from it at 16 examples.
+
+### 12. Wider test: 35 schedules, four models, three tasks
+
+[Study 10](experiments/10_schedule_landscape) asked whether any schedule is best in general. At 16 examples, HALF, PARITY and Recursive all belong to one family of 35 schedules built from the same sixteen orders. Sixteen passes per shuffle therefore score all 35 exactly. The two main tests were [fixed first](experiments/10_schedule_landscape/PROTOCOL.md), with one change to the machine plan before any result was seen.
+
+Over seven model and task combinations and 1,725 questions:
+
+| Comparison | PARITY's variance reduction |
+|---|---:|
+| Against HALF, primary | -0.2% [-5.5, 5.1], 97.5% |
+| Against Recursive, primary | -0.7% [-3.9, 2.4], 97.5% |
+| Against two mirrored pairs | 9.5% [4.8, 14.4], 95% |
+| Against four random orders | 28.9% [25.9, 32.0], 95% |
+
+- **The average hides opposite results.** Against HALF, PARITY ranged from 37.5% less variance (SmolLM2 360M on SST-2) to 119% more (the same model on SUBJ).
+- **No fixed schedule transferred better.** The best schedule on six combinations was 5.4% worse than PARITY on the seventh, on average [0.9, 10.2].
+- **Accuracy.** PARITY was 3.22 points better than a single order [2.60, 3.83] and level with HALF, +0.03 [-0.25, 0.33].
+
+Two leads came from looking at the data afterwards and need fresh tests. HALF did better where more of the order effect flips sign when the examples are reversed. And choosing a schedule from about 20 calibration questions gave 10.7% less variance than PARITY on average, though that gain came from one combination.
+
+The data has gaps. Qwen2.5 0.5B on TREC has 28 questions because its machine stalled, Qwen2.5 1.5B on TREC covers two of the four question types, and Qwen2.5 1.5B on SUBJ was not run. Leaving out either or both TREC sets does not change the main conclusion.
+
 ## How to read the measurements
 
 - **Accuracy** measures correct answers. Average real-valued scores before argmax. A percentage-point change is an absolute difference in accuracy percentages.
@@ -168,33 +184,17 @@ The final run used 12,408 demonstrations in two positions each and eight isolate
 - **Relative reduction** is 100 × (1 − variance of PARITY / variance of baseline), calculated within each seed and then averaged for the main comparisons. Avoid ratios if the denominator is approximately zero.
 - **Applicability** requires exchangeable examples, a resettable model, replay and a label that is unchanged by order. Preserve complete records. Do not reorder chronology, dialogue turns or overwrite sequences.
 
-## What the paper can claim
+## What the evidence supports
 
-The strongest case combines a precise variance identity, a cancellation argument for delta memory, a counterexample and controlled experiments that expose limits. The position-bias effect is a promising follow-up. A paper claiming general accuracy improvements for LLMs would overreach. The original novelty goal remains open. A focused workshop or methods submission is plausible after independent review, prior-work verification and additional external validation.
+- An exact identity shows which order effects a four-pass schedule cancels and which one it leaves. It holds for any fixed deterministic scorer.
+- Planned schedules had lower variance than four random orders on average, at the same cost, in both the small order-sensitive Transformers and the pretrained models.
+- Which planned schedule is best depends on the model and task. PARITY is not the best in general.
+- The benefit is steadier scores. PARITY did not improve accuracy over HALF in the pretrained models.
 
-The literature discussion moved from generic long-context evaluation to demonstration ordering, permutation averaging, antithetic sampling, order-of-addition designs, fractional factorial designs and delta updates. The classical design and reversal are established ideas. The proposed research contribution concerns the nested order construction, surviving interaction, delta-specific cancellation and conditions under which the empirical advantage shrinks. [Source links](REFERENCES.md) preserve the references from both manuscripts. No new bibliographic verification was performed in this packaging step.
+The classical design, reversal and averaging over orders are established ideas. What this project adds is the nested construction, the surviving-interaction view, the cancellation result for delta-rule memory, and measurements of when the advantage appears. [References](REFERENCES.md) lists the closest work.
 
-## Running elsewhere
+## What's next
 
-See the [setup guide](README.md#quick-start) and [file index](FILE_INDEX.csv).
-
-## Where to resume
-
-**Recommended next test at the time of writing, since run as study 09.** Use **experiments/07_order_pilot/start.ipynb** or the commands below in a separate environment with compatible PyTorch installed. The model run needs network access or cached data and weights. The pilot defaults to Qwen/Qwen2.5-0.5B-Instruct on SST-2. Its self-test checks the ordering and metric code only. No live download or device-specific behavior was verified here.
-
-~~~bash
-cd experiments/07_order_pilot
-python -m pip install numpy datasets 'transformers>=4.45,<5'
-python study.py
-python study.py --run --queries 2 --batch 2 --out smoke
-python study.py --run --queries 32 --shots 8 --repeats 4 --out small
-~~~
-
-One query, four random starts and eight orders use 32 prompts. The small run uses 1,024. A 200-query run with eight starts uses 12,800 before extra controls. Each run saves configuration, logits, order indices and labels. Keep each configuration in its own output folder. Preserve the completed folder for resuming. Measure peak device memory, throughput and actual token lengths before deciding what hardware to rent.
-
-1. Check single-token labels at the actual prompt boundary and compare batch size one with batched inference. Confirm repeated same-order logits are stable. Inspect prompt formatting and truncation.
-2. Before scaling, counterbalance the A/B label mapping and add independent four-shuffle and reversal-pair controls. The supplied starter currently uses a fixed mapping and compares HALF, PARITY and all eight orders.
-3. Repeat on fresh support sets, other tasks and a second checkpoint family. Plan the primary test, uncertainty unit and stopping rule before reading results. A high-pass reference on a subset can test approximation error.
-4. Keep the transfer question separate from the mechanism question. Running a frozen pretrained model evaluates transfer. A controlled distance-bias intervention requires a model where that change has a clear implementation and interpretation.
-5. A null result against HALF is useful. Report score variance, prediction stability, accuracy and compute together. Recheck the proofs, novelty, dataset rights and AI assistance disclosures before any public release.
-
+1. Update the [paper draft](papers/Beyond_Reversal.pdf) with studies 08 to 10 and the narrower claim. The [Transformer supplement](papers/Transformer_Stress_Test.pdf) covers study 08 separately, and [Four passes through a set](papers/Four_Passes.pdf) is the earlier report on HALF.
+2. Test the two leads from section 12 on fresh data.
+3. Fill the gaps in study 10 and add larger models.

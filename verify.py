@@ -15,7 +15,7 @@ def restore_features():
              for name in ('06_beyond_reversal', '08_transformers')]
     parts = [ROOT / 'data' / f'projections.npz.part-{i:02d}' for i in range(3)]
     payload = b''.join(part.read_bytes() for part in parts)
-    with (ROOT / 'FILE_INDEX.csv').open(encoding='utf-8', newline='') as f:
+    with (ROOT / 'data' / 'FILE_INDEX.csv').open(encoding='utf-8', newline='') as f:
         expected = {row['sha256'] for row in csv.DictReader(f)
                     if row['repository_path'].endswith('/projections.npz')}
     if expected != {hashlib.sha256(payload).hexdigest()}:
@@ -31,7 +31,7 @@ def main():
     parser.add_argument('--hashes-only', action='store_true', help='Skip scientific checks')
     args = parser.parse_args()
     restore_features()
-    with (ROOT / 'FILE_INDEX.csv').open(encoding='utf-8', newline='') as f:
+    with (ROOT / 'data' / 'FILE_INDEX.csv').open(encoding='utf-8', newline='') as f:
         rows = list(csv.DictReader(f))
     if len(set(row['repository_path'] for row in rows)) != 320:
         raise ValueError('Expected 320 source files')

@@ -1,6 +1,10 @@
-# Reference links carried forward
+# Related work and references
 
-These links were extracted from the saved manuscript and earlier report. They preserve the prior reading trail. Metadata, priority and access have not been independently rechecked for this handoff. Titles can repeat across versions.
+## Closest to this project
+
+- [Batch-ICL](https://arxiv.org/abs/2401.06469), [permutation self-consistency](https://arxiv.org/abs/2310.07712) and [PCFJudge](https://arxiv.org/abs/2603.20562) also deal with order sensitivity in language models. The paper draft does not discuss them yet.
+
+The lists below come from the drafts in `papers/`. They have not been rechecked since, and a title can appear twice in different versions.
 
 ## Beyond Reversal
 
@@ -31,7 +35,7 @@ These links were extracted from the saved manuscript and earlier report. They pr
 
 ## Data and manuscript resources
 
-The installed catalog IDs and hashes are recorded in catalogs.json inside both main code packages. The application links identify the projects rather than the exact historical builds.
+The text features in studies 06 and 08 were computed from these applications' translation files. The exact versions are identified by hash in each study's catalogs.json.
 
 - [GIMP](https://www.gimp.org/)
 - [GTK](https://www.gtk.org/)
