@@ -14,8 +14,10 @@ PARITY couples four orders by flipping an even number of three switches. The swi
 | Eight-language classification | Variance fell 13.72%. The accuracy difference was 0.015 points. |
 | Ten small causal Transformer checkpoints | Across two training families the variance advantage dropped from about 9.3% to 1.3–1.6% when we enabled an attention distance penalty. |
 | Separate-label Transformer, 1.19M parameters | The comparison against HALF was inconclusive at 128 and 512 examples. |
+| Pretrained Qwen2.5 on SST-2, 8 examples | Variance fell 39.1% against HALF at 0.5B and a borderline 9.6% at 1.5B. No accuracy gain over HALF. |
+| Pretrained Qwen2.5 and SmolLM2, three tasks, 16 examples | PARITY, HALF and Recursive tied on average. PARITY had 28.9% less variance than four random orders. Which schedule is best depends on the model and task. |
 
-These are exploratory results. The classifiers use projected features. The pretrained Qwen pilot is prepared and has passed offline design checks. Pretrained inference remains open. See the [paired results](experiments/08_transformers/replication.csv) and [recurrent comparisons](experiments/06_beyond_reversal/contrasts.csv).
+These are exploratory results. The classifiers trained in this project use projected features. Studies 09 and 10 use frozen pretrained language models, with their main tests fixed before data collection. **The paper draft predates both and has not been updated.** See the [paired results](experiments/08_transformers/replication.csv) and [recurrent comparisons](experiments/06_beyond_reversal/contrasts.csv).
 
 ## Quick start
 
@@ -29,7 +31,7 @@ python -m pip install -r requirements-cpu.txt
 python verify.py
 ```
 
-The checks do not retrain models or download datasets. Each study is self-contained. Run individual programs from the directory containing their script. Reproduction scripts can overwrite results, so use a fresh clone or branch. The hash check compares against the original snapshot and will flag deliberate changes.
+The checks do not retrain models or download datasets. They cover studies 05 to 08. Studies 09 and 10 have their own `--test` checks and also need torch, transformers and datasets. Each study is self-contained. Run individual programs from the directory containing their script. Reproduction scripts can overwrite results, so use a fresh clone or branch. The hash check compares against the original snapshot and will flag deliberate changes.
 
 ## Experiments
 
@@ -43,6 +45,8 @@ The checks do not retrain models or download datasets. Each study is self-contai
 | [06 · Beyond Reversal](experiments/06_beyond_reversal) | PARITY, proofs, counterexample, text features and results |
 | [07 · Order pilot](experiments/07_order_pilot) | GPT banking pilot and [pretrained starter notebook](experiments/07_order_pilot/start.ipynb) |
 | [08 · Transformers](experiments/08_transformers) | 20 checkpoints, position intervention, Spanish GPT outputs and memory benchmarks |
+| [09 · Qwen order study](experiments/09_qwen_order) | HALF and PARITY on pretrained Qwen2.5 0.5B and 1.5B, SST-2, 8 and 16 examples |
+| [10 · Schedule landscape](experiments/10_schedule_landscape) | All 35 four-order schedules from sixteen orders, two model families, three tasks |
 
 The [first report](papers/Four_Passes.pdf), [LaTeX sources](papers/latex), [reference links](REFERENCES.md), [file index](FILE_INDEX.csv) and [continuation prompt](RESUME_PROMPT.txt) are included. The index maps all 314 files from the eight original ZIPs plus six standalone files to their Git paths. Git stores repeated content once. All NumPy checkpoints are stored directly. The 23 MB feature array is stored once in three parts to fit the upload limit.
 

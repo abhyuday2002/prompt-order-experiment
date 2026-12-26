@@ -2,13 +2,15 @@
 
 - [PROTOCOL.md](PROTOCOL.md): question, cells and decision rule, committed before the runs.
 - [pilot/](pilot): exploratory runs that shaped the design.
-- `study.py` runs or resumes a cell; `analyze.py` writes `summary.txt`; `analyze.py --test` checks the estimators.
-- `results/CELL/`: one file per query with logits, demonstration order, validation index and label.
+- `study.py` runs or resumes a cell and packs it; `analyze.py` writes `summary.txt`; `analyze.py --test` checks the estimators.
+- `results/CELL.npz`: logits, demonstration order, validation index and label for every query. `results/CELL/config.json`:
+  model revision, seed and library versions. The runs wrote one file per query, joined afterwards without changing a value.
 
 Needs Python 3.12, numpy, torch, datasets and `transformers>=4.45,<5`. On a 4-core CPU with 15 GB of memory use
 `--workers 4` for the 0.5B model and `--workers 2` for the 1.5B model.
 
     python study.py --run --cell A --workers 4
+    python study.py --pack --cell A
     python analyze.py
 
 ## Results
@@ -38,4 +40,5 @@ Computed afterwards, not in the protocol: HALF against four random orders was 32
 4.7 [-6.3, 14.5] and 5.2 [-3.8, 14.2] in cells A to D. Recursive against HALF was 26.0 [8.9, 40.1] in C and
 28.5 [11.6, 42.9] in D (direct estimates).
 
-`analyze.py` was changed once after cell A finished, to skip incomplete cells. Estimators and intervals did not change.
+`analyze.py` was changed after cell A finished to skip incomplete cells, and at the end to read the packed files. Estimators
+and intervals did not change.

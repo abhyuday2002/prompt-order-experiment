@@ -2,6 +2,7 @@
 
 python study.py                                   offline checks
 python study.py --run --cell A [--workers 2]      run or resume a cell of PROTOCOL.md
+python study.py --pack --cell A                   join a finished cell into results/A.npz
 """
 import argparse, json, subprocess, sys, time
 from pathlib import Path
@@ -70,10 +71,17 @@ def worker(cell,part,parts,limit):
         done+=1
         if done%20==0: print(cell,part,k,f'{(time.time()-t0)/done:.2f}s/query',flush=True)
 
+def pack(cell):
+    """Stack the per-query files in query order. All arrays keep their dtype."""
+    fs=sorted((HERE/'results'/cell).glob('q*.npz')); assert len(fs)==CELLS[cell][2],(cell,len(fs))
+    D=[np.load(f) for f in fs]; np.savez_compressed(HERE/'results'/f'{cell}.npz',**{k:np.stack([d[k] for d in D]) for k in D[0].files})
+    print(cell,len(fs),'queries packed')
+
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--run',action='store_true'); p.add_argument('--cell',choices=CELLS)
+    p=argparse.ArgumentParser(); p.add_argument('--run',action='store_true'); p.add_argument('--pack',action='store_true'); p.add_argument('--cell',choices=CELLS)
     p.add_argument('--workers',type=int,default=2); p.add_argument('--part',type=int); p.add_argument('--limit',type=int)
     a=p.parse_args(); test()
+    if a.pack: pack(a.cell); sys.exit()
     if a.run and a.part is None:
         c=[subprocess.Popen([sys.executable,__file__,'--run','--cell',a.cell,'--workers',str(a.workers),'--part',str(i)]
             +(['--limit',str(a.limit)] if a.limit else [])) for i in range(a.workers)]

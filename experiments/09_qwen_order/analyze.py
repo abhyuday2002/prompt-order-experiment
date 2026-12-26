@@ -1,6 +1,6 @@
-"""python analyze.py          summarize finished cells
+"""python analyze.py          summarize packed cells
 python analyze.py --test   check the estimators on a synthetic scorer"""
-import json, sys
+import sys
 from pathlib import Path
 import numpy as np
 from study import CELLS, HERE, positions
@@ -36,9 +36,9 @@ def test():
 def main():
     rng=np.random.default_rng(7); lines=[]; say=lambda s:(print(s),lines.append(s))
     for cell,(name,shots,total) in CELLS.items():
-        fs=sorted((HERE/'results'/cell).glob('q*.npz'))
-        if len(fs)<total: print(cell,"incomplete, skipped"); continue
-        D=[np.load(f) for f in fs]; x=np.stack([d['logits'] for d in D]).astype(float); y=np.array([int(d['label']) for d in D])
+        f=HERE/'results'/f'{cell}.npz'
+        if not f.exists(): print(cell,'not packed, skipped'); continue
+        D=np.load(f); x=D['logits'].astype(float); y=D['label'].astype(int); assert len(y)==total
         Q=len(y); B=rng.integers(Q,size=(10000,Q)); e,E=estimates(x)
         say(f"\n## {cell}: {name.split('/')[-1]}, {shots} demonstrations, {Q}/{total} queries"+('' if Q==total else ' UNFINISHED'))
         say('V x1000: '+', '.join(f'{k} {1e3*v.mean():.2f}' for k,v in e.items()))
