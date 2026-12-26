@@ -28,7 +28,7 @@ bfloat16, batch 1.
 **Stopping.** Each machine takes queries in a fixed order until 22:24 UTC on 26 December 2026. The clock, not the
 results, sets the counts. Every completed query is analyzed. No results are analyzed before that time.
 
-**Amendment, 21:42 UTC, before any result was looked at.** Five of the ten extra machines could not be started, so six
+**Amendment, 21:38 UTC, before any result was looked at.** Five of the ten extra machines could not be started, so six
 machines share the work in two phases with these deadlines. The analysis is unchanged.
 
 | Machine | Until 21:58 | Then until 22:30 |
