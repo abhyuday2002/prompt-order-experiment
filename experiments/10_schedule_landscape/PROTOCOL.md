@@ -28,17 +28,17 @@ bfloat16, batch 1.
 **Stopping.** Each machine takes queries in a fixed order until 22:24 UTC on 26 December 2026. The clock, not the
 results, sets the counts. Every completed query is analyzed. No results are analyzed before that time.
 
-**Amendment, 21:38 UTC, before any result was looked at.** Five of the ten extra machines could not be started, so six
-machines share the work in two phases with these deadlines. The analysis is unchanged.
+**Amendments, before any result was looked at.** At 21:38 UTC five of the ten extra machines had been refused by the
+account's session limit, and a two-phase plan for six machines was recorded. The five running machines kept their original
+job, so that plan was replaced at 21:41 UTC by the following. The analysis is unchanged.
 
-| Machine | Until 21:58 | Then until 22:30 |
-|---|---|---|
-| 1 | s03-sst2 | s17-sst2 shard 0/2 |
-| 2 | s03-trec | s17-sst2 shard 1/2 |
-| 3 | s03-subj | q15-subj shard 0/2 |
-| 4 | q05-subj | q15-subj shard 1/2 |
-| 5 | q05-trec | q15-trec shard 1/2 |
-| 6 | q15-trec shard 0/2, until 22:24 | |
+| Machine | Job |
+|---|---|
+| 1 to 4 | s03-sst2, s03-trec, s03-subj, q05-trec, each until 22:24 |
+| 5 | q15-trec shard 0/2 until 22:24 |
+| 6 | q05-subj until 21:58, then s17-sst2 until 22:30 |
+
+Cell q15-subj is dropped, which leaves seven cells. The larger models get fewer queries than planned.
 
 **Primary.** Two tests, pooled over cells with equal weight: the mean over cells of log(V_PARITY / V_other), for
 other = Recursive and other = HALF. Intervals resample queries within each cell, 10,000 draws, 97.5% each. A schedule is
