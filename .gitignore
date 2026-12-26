@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.zip
+*.bundle
+experiments/07_order_pilot/smoke/
+experiments/07_order_pilot/small/
+experiments/07_order_pilot/main/
+experiments/07_order_pilot/results/
+experiments/*/projections.npz

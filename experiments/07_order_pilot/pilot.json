@@ -1,0 +1,12 @@
+{
+ "000a": "X Y Z W X Y Z W X Y X W X Y Z W",
+ "000b": "X Y Z W X Y Z W X Y X W X Y Z W",
+ "111a": "X Y Z W X Y Z W X Y Z W Z Y Z W",
+ "111b": "X Y Z W X Y Z W X Y X W X Y Z W",
+ "100a": "X Y Z W X Y Z W X Y X W X Y Z W",
+ "011a": "X Y Z W X Y Z W X Y X W X Y Z W",
+ "101a": "X Y Z W X Y Z W X Y X W X Y Z W",
+ "110a": "X Y Z W X Y Z W Z Y X W X Y Z W",
+ "010a": "X Y Z W X Y Z W X Y X W X Y Z W",
+ "001a": "X Y Z W X Y Z W X Y X W X Y Z W"
+}

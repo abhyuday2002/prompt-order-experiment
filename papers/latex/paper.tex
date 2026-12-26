@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper,twocolumn]{article}
+% For the official ACL template, place acl.sty next to this file.
+\IfFileExists{acl.sty}{\usepackage[review]{acl}}{\usepackage{aclpreview}}
+\usepackage[T1]{fontenc}
+\usepackage{times,amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage{xcolor,hyperref}
+\hypersetup{colorlinks=true,allcolors=blue!42!black,pdftitle={Beyond Reversal: Four-Pass Permutation Averaging for Delta-Rule Memory}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\parity}{\textsc{Parity}}
+\newcommand{\half}{\textsc{Half}}
+\title{Beyond Reversal: Four-Pass Permutation Averaging\\for Delta-Rule Memory}
+\author{Anonymous research draft}
+\begin{document}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\maketitle
+\begin{abstract}
+A sequence model can assign different scores to the same set of demonstrations in different orders. How should we spend four forward passes to estimate its average prediction? We apply a fractional factorial design to three nested changes of order. The resulting estimator is unbiased for the permutation-mean score. We derive an exact variance comparison with a strong reversal baseline and show why the proposed design cancels an additional order of interactions in delta-rule memories. On 128-fact associative recall, it reduces score variance by 31.7\% and improves accuracy by 0.96 percentage points relative to that baseline. On eight-way language identification and software message classification, variance falls by 13.7--28.3\% with little change in accuracy. We give a counterexample and show that an order-invariant classifier can still outperform the ensemble. These findings support targeted variance reduction for replayable sets processed by fixed recurrent models.
+\end{abstract}
+
+
+
+\section{Introduction}
+
+Consider a classifier that reads a small labeled support set before it labels a new message. The examples have no natural order, but a recurrent classifier updates its state one example at a time. Two users who supply the same examples can receive different answers. Order sensitivity is also well documented for prompted language models \citep{lu,xiang}. Here we study a more controlled setting in which the state updates can be inspected directly.
+
+One solution averages the model's scores over all input orders \citep{janossy}. Even a modest support set makes exact enumeration infeasible. Drawing a few independent orders gives an unbiased estimate, but it may repeatedly expose the model to similar relative positions. A useful alternative pairs each order with its reverse \citep{mitchell}. Every example then appears before every other example exactly once per pair.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.95\columnwidth]{order.pdf}
+\caption{Four passes from one random ordering of eight records. Switch A exchanges halves, B exchanges quarters inside each half, and C reverses each quarter. Each row activates an even number of switches. The query stays fixed.}
+\label{fig:order}
+\end{figure}
+
+Reversal has a blind spot. If a fact lies between two others, reversing the sequence leaves it in the middle. We ask whether four passes can balance pairwise order while changing which items appear in the middle of triples. Our construction applies the classical half fraction of a three-factor experiment \citep{nist} to the layout of the support set (Figure~\ref{fig:order}).
+
+We make three contributions. First, we link this construction to an exact variance identity for any fixed score function and a cancellation result for delta-rule memory. Second, we test the predictions of the analysis using all seven binary contrasts of three switches, a noisy retrieval condition, and budgets up to 32 passes. Third, we examine how much lower score variance changes actual decisions on two text tasks. Effects on text accuracy are small. The strongest practical case is a fixed, order-sensitive memory whose scores must approximate an average over orders.
+
+\section{Related Work}
+
+\paragraph{Demonstration order.}
+\citet{lu} study how to select useful orders for few-shot prompting. \citet{guo} adapt the choice to individual examples, while \citet{xiang} address sensitivity through changes to causal models. \citet{ying} use order-of-addition experiments to identify effective positions for elements of a prompt. Our estimand is the uniform average of a frozen model's score vectors. A deliberately optimized order could have higher accuracy than this average.
+
+\paragraph{Permutation sampling.}
+Janossy pooling formalizes the averaging of order-sensitive functions over permutations \citep{janossy}. \citet{mitchell} examine antithetic and orthogonal permutations for Shapley estimation. \citet{doe} use order-of-addition designs for that problem. Perfect sequence covering arrays require uniform coverage of all relative orders at a specified strength \citep{yuster}. Four passes cannot cover six triple orders uniformly. Our design instead matches a larger, structured orbit on low-order terms.
+
+\paragraph{Memory and experimental design.}
+Delta-rule updates implement a form of associative memory \citep{yang}. Bidirectional processing also appears in recent tabular in-context architectures \citep{fire}. Fractional factorial designs and their use for numerical integration are established \citep{owen,nist}. Our analysis concerns which interaction survives when these designs act on nested order switches, and how that interaction enters the delta recurrence. The factorial design itself is classical.
+
+\section{Four Orders from Three Switches}
+\label{sec:method}
+
+For a fixed support set of $n$ records and a query, let $f(\pi)\in\R^c$ be the model scores after processing order $\pi$ from a reset state. Subtract each vector's class mean, which leaves the predicted label unchanged. We target
+\begin{equation}
+ \mu=\E_{\pi\sim U(S_n)} f(\pi).
+\end{equation}
+All randomness below concerns record order. We apply the same fixed transformation to complete records, preserving each input and its label.
+
+\subsection{Construction}
+For $n$ divisible by four, reshape a uniform base permutation into a $2\times2\times(n/4)$ array. Flip the three axes independently with bits $s=(a,b,c)$. Flattening the result gives an order $T_s\pi$. These flips commute and compose by bitwise addition modulo two. Write $F_\pi(s)=f(T_s\pi)$.
+
+Our estimator, \parity{}, averages $F_\pi$ over
+\begin{equation}
+ 000,\quad 011,\quad 101,\quad 110.
+\end{equation}
+A strong comparator, \half{}, evaluates $000$, $111$, $100$ and $011$. It uses the base order and its reverse plus a half-length rotation and its reverse. Both schedules use four passes and put each record in each quarter exactly once. Each transformed order is marginally uniform because the transformation is bijective. Both averages are therefore unbiased for $\mu$.
+
+\paragraph{Pair and triple coverage.}
+The first axis on which two records differ determines which switch controls their order. Both schedules balance each individual switch. For three records, the order depends on at most two switches, since the first split separates a singleton from a pair. Under \parity{}, any two switches are independent. Under \half{}, B and C always agree. Consequently all four passes keep the same middle item for exactly $4\binom{n/4}{3}$ triples under \parity{} and $2\binom{n/2}{3}$ under \half{}. As $n$ grows the corresponding fractions approach $1/16$ and $1/4$. Appendix~\ref{app:proof} gives the count.
+
+\subsection{An exact variance comparison}
+
+For a nonempty bit mask $u$, use the four settings satisfying $u\cdot s=0$ modulo two. Define the vector contrast
+\begin{equation}
+ \widehat F_\pi(u)=2^{-3}\sum_s(-1)^{u\cdot s} F_\pi(s).
+\end{equation}
+Let $V_u$ denote the expected squared distance of the four-pass estimator from $\mu$. Let $V_0$ denote this quantity for the full eight-pass average.
+
+\paragraph{Proposition 1.}
+For every nonempty mask,
+\begin{equation}
+ V_u=V_0+\E_\pi\norm{\widehat F_\pi(u)}^2.
+ \label{eq:energy}
+\end{equation}
+\emph{Proof.} The selected mean equals $\widehat F_\pi(0)+\widehat F_\pi(u)$ by expanding the mask indicator. Replacing the base permutation by $T_t\pi$ with $u\cdot t=1$ preserves its law and the full mean while reversing the contrast's sign. The cross term in the squared error thus has expectation zero. \hfill$\square$
+
+In particular, \parity{} retains the ABC contrast and \half{} retains BC. The difference of their squared contrast energies gives their exact variance gap. This criterion is testable with eight passes per calibration example. We use it to interpret the results. The same identity applies to any deterministic score function, including a model with nonlinear readout.
+
+\subsection{Why interaction order matters}
+
+With zero initial state, item-specific unit keys $k_i$, values $v_i$ and fixed gates $g_i$, a delta write with scale $t$ is
+\begin{align}
+ S&\leftarrow (I-tA_i)S+tB_i,\\
+ A_i&=g_i k_i k_i^\top,\quad B_i=g_i k_i v_i^\top .
+\end{align}
+The readout is $S^\top q$ for a fixed query $q$.
+
+\paragraph{Proposition 2.}
+The four-pass \parity{} output agrees with the mean over all eight settings through degree three in $t$. The corresponding guarantee for \half{} extends through degree two.
+
+\emph{Proof.} Expanding the recurrence gives the degree-$r$ coefficient
+\begin{equation}
+ (-1)^{r-1}\!\!\!\!\sum_{i_1\prec\cdots\prec i_r}\!\!\!\!
+ A_{i_r}\cdots A_{i_2}B_{i_1},
+\end{equation}
+where $\prec$ denotes processing order. Each chain's presence is a product of $r-1$ pair comparisons. A comparison depends on a single switch, so the product has Boolean degree at most $r-1$. A contrast involving $d$ distinct switches annihilates all terms of degree below $d$ in the switches. The linear readout preserves cancellation. Apply this argument with $d=3$ and $d=2$. \hfill$\square$
+
+Thus the excess over $V_0$ is $O(t^8)$ for \parity{} and $O(t^6)$ for \half{} at fixed $n$ as $t$ approaches zero. If the cubic BC coefficient has nonzero expected squared norm, \parity{} wins for sufficiently small positive $t$. This is a local claim about the excess over a structured orbit, not a bound on the entire variance at trained gates. Appendix~\ref{app:counter} exhibits a loss at $t=1$.
+
+\section{Experimental Setup}
+
+\paragraph{Metrics.}
+For each fixed problem we sample two independently randomized schedules, yielding centered mean scores $Z$ and $Z'$. We estimate variance by $\norm{Z-Z'}^2/2$, an unbiased estimator of the trace of score covariance. We measure disagreement by whether their top labels differ, and average their two accuracies. We pair examples across methods. A fixed canonical order has zero rerun variance but can be biased for $\mu$. Accuracy and disagreement therefore complement the score metric.
+
+\paragraph{Retrieval.}
+A support set contains distinct key IDs with random labels. The query is a uniformly selected stored key. We evaluate five trained delta memories at each of two sizes. The smaller uses 24-dimensional keys, 64 IDs and eight labels. The larger doubles each quantity. Both learn normalized embeddings and a gate per key. We also evaluate five diagonal recurrent controls. Training sequences contain ten records. Test sets have 32--128 records, with 5,000 fresh sets per seed and length. The primary stress condition uses 128 records. It tests compression under load, since a dictionary with unrestricted storage would solve this task exactly.
+
+\paragraph{Language identification.}
+We construct aligned examples from public software translation catalogs in eight languages. Character $n$-grams are a standard representation for short-text language identification \citep{vatanen}. We fit character TF--IDF and a 96-dimensional truncated SVD on GIMP and GTK property messages only. Five episodically trained models learn a shared projection to 32 dimensions and a scalar gate by backpropagation through the memory writes.
+
+Evaluation uses four held-out catalogs: Inkscape, GLib, Thunar and KIO. Each episode supplies eight messages per language and 32 disjoint query messages per language. The same source IDs are represented across languages, so subject matter alone does not identify the label. We draw 200 episodes per catalog per seed. A query is read from the support state without writing to it.
+
+\paragraph{Source classification.}
+Within each language we instead predict which held-out catalog supplied a message. Each of 200 episodes per language has 16 support and 64 query items per class. We center the 96-dimensional features on the support mean, normalize them, and use fixed delta gates of 0.5 and 1. This second task tests a different target with the same text pool. It is not independent corpus replication.
+
+\paragraph{Baselines.}
+In addition to \half{}, we evaluate independent orders, two independent reversal pairs, orthogonal Gaussian ranks with reversals inspired by \citet{mitchell}, random within-quarter orders with balanced quarter assignments, and a recursive four-pass design. Order-invariant controls use the same features. Appendix~\ref{app:setup} provides details. Compute is measured in sequence passes, not elapsed time.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{128-fact recall}&\multicolumn{3}{c}{Language ID}&\multicolumn{3}{c}{Source ID, gate 0.5}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Four-pass method & Acc. & Dis. & $V$ & Acc.& Dis.& $V$ & Acc.& Dis.& $V$\\
+\midrule
+Independent &71.33&37.79&109.03&95.66&1.52&11.41&41.11&13.74&6.00\\
+Quarter-balanced &80.38&22.76&63.43&95.77&1.06&5.77&41.29&9.74&2.86\\
+Orthogonal ranks &83.31&17.33&37.77&95.75&1.15&7.12&41.36&6.23&1.27\\
+Reversal pairs &82.99&17.55&37.85&95.74&1.16&7.22&41.35&6.30&1.28\\
+\half{} &85.25&12.68&26.25&95.79&0.89&4.27&41.39&4.98&0.77\\
+Recursive &85.52&11.72&23.00&95.80&0.86&4.14&41.39&4.71&0.66\\
+\parity{} &86.21&10.12&\textbf{17.94}&95.81&0.80&\textbf{3.69}&41.39&4.24&\textbf{0.55}\\
+\bottomrule
+\end{tabular*}
+\caption{Matched four-pass comparison. Accuracy and rerun disagreement are percentages. $V$ is centered score variance multiplied by 1,000. Scores have different scales across tasks. Bold marks the lowest variance within each task.}
+\label{tab:main}
+\end{table*}
+
+\section{Results}
+\subsection{When do predictions change?}
+Table~\ref{tab:main} shows a gap between score stability and accuracy. Compared with \half{}, \parity{} reduces variance by 31.66\% on 128-fact recall. Disagreement falls from 12.68\% to 10.12\%, and accuracy rises by 0.96 percentage points (pp). The paired 95\% interval for the gain is [0.63, 1.29] pp. Compared with independent reversal pairs, the gain is 3.22 pp [2.83, 3.60]. We use exploratory paired $t$ intervals across five seeds, with no adjustment for multiple comparisons.
+
+At 64 records the larger delta memory is already near ceiling. Both methods exceed 99.6\% accuracy. For the smaller delta model at that length, the same change increases accuracy from 75.15\% to 76.03\%. The diagonal control instead moves from 76.49\% to 76.44\%, with both score variances below $10^{-5}$.
+
+\subsection{Transfer to text}
+
+The episodic classifier predicts labels from message features. Across the four held-out catalogs, \parity{} reduces variance by 13.72\% [12.74, 14.70] relative to \half{}. Disagreement falls by 0.084 pp [0.040, 0.128], equivalent to about eight fewer conflicting predictions per 10,000 repeated queries. Accuracy changes by only $+0.015$ pp [$-0.007$, $+0.036$]. We aggregate by training seed before forming intervals. The intervals describe these catalogs, not generalization to unseen languages.
+
+For source ID the variance reduction averages 28.27\% across languages at gate 0.5 and 19.18\% at gate 1. Both settings give lower variance in all eight languages. At gate 1, disagreement drops from 15.84\% to 14.32\% and accuracy rises from 40.73\% to 40.83\%. Thus most of the gain concerns repeatability.
+
+\paragraph{Should one use a recurrent classifier?}
+The order-invariant centroid reaches 96.07\% on language ID, above the best four-pass score of 95.81\%. Ridge regression reaches 41.42\% on source ID. If changing the classifier is feasible, these baselines are compelling. The use case for \parity{} is a fixed sequential scoring procedure that must be averaged over orders.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.96\textwidth]{energy.pdf}
+\caption{Left: energy of the contrast retained by each four-pass half fraction on 128-fact recall. BC corresponds to \half{} and ABC to \parity{}. Right: score variance when independently repeating groups of four. The right panel uses the main evaluation, the left a fresh diagnostic sample.}
+\label{fig:energy}
+\end{figure*}
+
+\subsection{Why not sort the support set?}
+A fixed order eliminates randomness by construction. To test whether repeatability alone captures the desired scores, we built an independent 256-pass reference on 600 new language-ID episodes (30 per catalog and seed). We averaged 32 independent groups of all eight settings. Each episode contained 256 queries. The reference remains an approximation.
+
+Sorting support records by their first projected coordinate makes the answer deterministic. Its labels differed from the reference on 3.73\% of queries. Applying the four parity settings to that sorted base reduced the mismatch to 0.84\%. With a random base, \half{} disagreed with the reference on 0.64\% and \parity{} on 0.57\%. Their mean squared centered score errors were 0.00429 and 0.00375. Ridge regression disagreed on only 0.33\% despite greater score error (0.01499). A method that tracks the decision boundary well need not reproduce the score vector.
+
+\subsection{Testing the mechanism}
+
+On a fresh set of 10,000 retrieval problems we evaluate all seven masks. The three-way contrast has the smallest energy (Figure~\ref{fig:energy}). The measured BC and ABC energies are 0.01386 and 0.00556, respectively. Equation~\ref{eq:energy} predicts a variance difference of 0.00830. The separate two-draw variance estimates differ by 0.00822. The discrepancy reflects finite samples. Perturbing the unit query to cosine similarity 0.8 preserves the ordering of these two energies, even as \parity{} accuracy falls to 64.85\%.
+
+In 2,000 additional language-ID episodes, ABC again had the smallest energy of the seven choices. The measured BC and ABC energies were 0.002059 and 0.001467. Their gap (0.000592) agrees closely with the independently randomized score variance difference (0.000595). The large relative gain in synthetic recall therefore has a smaller counterpart on text. On this task the ABC energy is closer to the BC energy as a fraction of the total variance.
+
+\paragraph{More passes.}
+Averaging $r$ independent groups divides variance by $r$. The empirical reduction relative to replicated \half{} remains between 31\% and 32\% at 8, 16 and 32 passes. The 32-pass accuracy gap is only 0.055 pp [$-0.225$, $+0.335$]. The latter two budgets use a 2,000-set subset per seed.
+
+An alternative spends $2^{h-1}$ passes on even parity across $h$ nested axes. It matches the full $2^h$ orbit through degree $h$, by Proposition~2. More cancellation within one orbit need not compensate for less sampling between orbits. At eight passes, four-axis parity gives variance 0.00945 on the diagnostic sample. Two independent three-axis parity groups attain 0.00898. At 32 passes, six-axis parity still has variance 0.00801. These observations favor repeating small groups here.
+
+\section{Conclusion}
+A four-pass estimator can balance the relative order of each pair without spending two passes on complete reversals. Three nested switches make the surviving interaction explicit. The method improves the approximation of permutation-mean scores in our experiments, with useful accuracy gains mainly when synthetic memory is heavily loaded. On real messages, it changes repeatability more than correctness.
+
+\section*{Limitations}
+
+We study single-layer memories with item-local gates and linear readouts. The exact contrast identity applies to any deterministic score function, but the low-degree argument need not apply when a model contextualizes the records, uses position-dependent gates, or changes the query representation. We have no results on pretrained language models. The test sets are synthetic or drawn from software localization. Translation conventions and component names can provide shortcuts. The tasks share a feature extractor and text pool. Text episodes reuse messages. The numerical estimates do not establish robustness to general paraphrases.
+
+Averaging requires replay and assumes that order does not determine the correct label. A chronology or a list of updates with overwrites would violate this assumption. We tested lengths divisible by four. Our proof does not establish optimality over all permutation designs. We selected the method after exploratory tests on the smaller memories, then ran new examples on existing checkpoints. The analysis is not preregistered.
+
+\section*{Data and Research Practice}
+We used localized user-interface messages from installed software catalogs. The replication package supplies projected numerical features and catalog fingerprints, without verbatim messages. Localized text is an imperfect proxy for language use. The data cover only eight Latin-script locales. No language identification claim extends to individuals or to high-stakes uses.
+
+This exploratory draft, code and analyses were produced with extensive generative AI assistance. Human verification of prior work, derivations, data permissions and reproducibility remains necessary before submission.
+
+\begin{thebibliography}{99}
+\bibitem[Guo et~al.(2024)]{guo}
+Qi Guo, Leiyu Wang, Yidong Wang, Wei Ye, and Shikun Zhang. 2024.
+\href{https://aclanthology.org/2024.findings-acl.884/}{What makes a good order of examples in in-context learning}. In \emph{Findings of ACL}.
+
+\bibitem[Koch et~al.(2026)]{fire}
+Felix Koch, Sasa Mladenovic, Marius Lindauer, Benjamin Tischler, and Marcel Wever. 2026.
+\href{https://arxiv.org/abs/2612.05628}{FirePFN: Fast in-context representation encoding for scaling tabular PFNs}. \emph{arXiv:2612.05628}.
+
+\bibitem[Lu et~al.(2022)]{lu}
+Yao Lu, Max Bartolo, Alastair Moore, Sebastian Riedel, and Pontus Stenetorp. 2022.
+\href{https://aclanthology.org/2022.acl-long.556/}{Fantastically ordered prompts and where to find them: Overcoming few-shot prompt order sensitivity}. In \emph{ACL}.
+
+\bibitem[Mitchell et~al.(2022)]{mitchell}
+Rory Mitchell, Joshua Cooper, Eibe Frank, and Geoffrey Holmes. 2022.
+\href{https://www.jmlr.org/papers/v23/21-0439.html}{Sampling permutations for Shapley value estimation}. \emph{Journal of Machine Learning Research}, 23.
+
+\bibitem[Murphy et~al.(2019)]{janossy}
+Ryan L. Murphy, Balasubramaniam Srinivasan, Vinayak Rao, and Bruno Ribeiro. 2019.
+\href{https://openreview.net/forum?id=BJluy2RcFm}{Janossy pooling: Learning deep permutation-invariant functions for variable-size inputs}. In \emph{ICLR}.
+
+\bibitem[NIST/SEMATECH(n.d.)]{nist}
+NIST/SEMATECH. n.d.
+\href{https://itl.nist.gov/div898/handbook/pri/section3/pri3341.htm}{A $2^{3-1}$ design (half of a $2^3$)}. \emph{e-Handbook of Statistical Methods}, 5.3.3.4.1.
+
+\bibitem[Owen(1992)]{owen}
+Art B. Owen. 1992.
+\href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/a2n27.pdf}{Orthogonal arrays for computer experiments, integration and visualization}. \emph{Statistica Sinica}, 2:439--452.
+
+\bibitem[Vatanen et~al.(2010)]{vatanen}
+Tommi Vatanen, Jaakko J. V{\"a}yrynen, and Sami Virpioja. 2010.
+\href{https://aclanthology.org/L10-1193/}{Language identification of short text segments with n-gram models}. In \emph{LREC}.
+
+\bibitem[Xiang et~al.(2024)]{xiang}
+Yanzheng Xiang, Hanqi Yan, Lin Gui, and Yulan He. 2024.
+\href{https://aclanthology.org/2024.findings-acl.386/}{Addressing order sensitivity of in-context demonstration examples in causal language models}. In \emph{Findings of ACL}.
+
+\bibitem[Yang et~al.(2023)]{doe}
+Liuqing Yang, Yongdao Zhou, Haoda Fu, Min-Qian Liu, and Wei Zheng. 2023.
+\href{https://arxiv.org/abs/2309.08923}{Fast approximation of the Shapley values based on order-of-addition experimental designs}. \emph{arXiv:2309.08923}.
+
+\bibitem[Yang et~al.(2024)]{yang}
+Songlin Yang, Bailin Wang, Yu Zhang, Yikang Shen, and Yoon Kim. 2024.
+\href{https://arxiv.org/abs/2406.06484}{Parallelizing linear transformers with the delta rule over sequence length}. \emph{arXiv:2406.06484}.
+
+\bibitem[Ying et~al.(2026)]{ying}
+Duoduo Danny Ying, Alan R. Vazquez, and Hongquan Xu. 2026.
+\href{https://arxiv.org/abs/2607.05537}{Prompt engineering using order-of-addition experiments: An application to generating two-level fractional factorial designs}. \emph{arXiv:2607.05537}.
+
+\bibitem[Yuster(2020)]{yuster}
+Raphael Yuster. 2020.
+\href{https://arxiv.org/abs/2002.08914}{Perfect sequence covering arrays}. \emph{arXiv:2002.08914}.
+\end{thebibliography}
+
+\appendix
+\section{Coverage and Generalization}
+\label{app:proof}
+Partition the base order into four consecutive quarters. If three records lie within one quarter, switch C either preserves or reverses their relative order. The same item remains in the middle. If they span multiple quarters, the first switch that separates them splits them into a singleton and a pair. A different switch controls the remaining pair. With independent balanced switches, each member of that pair occupies the middle twice. Under \parity{} this leaves exactly $4\binom{n/4}{3}$ triples with a fixed middle.
+
+For \half{}, B and C act as a single reversal of the interiors of the two halves. Triples entirely inside a half therefore retain the same middle. All others are split by A with a second independent switch controlling the pair. This gives $2\binom{n/2}{3}$. For $n=128$ the counts are 19,840 and 83,328 out of 341,376 triples. Neither design perfectly balances all six possible orders.
+
+For $h$ switches, reshape to $h-1$ binary axes and a final axis of length $n/2^{h-1}$. Use the even-parity half of the $2^h$ settings. Any subset of fewer than $h$ switches is uniform under this choice. Any chain of at most $h$ records is specified by at most $h-1$ adjacent comparisons, each controlled by one switch. Thus all its order probabilities equal those in the full orbit. This conclusion is conditional on a base order. Across independently drawn base orders every pass is uniform on $S_n$.
+
+\section{A Counterexample}
+\label{app:counter}
+Take eight two-dimensional keys. Write $a=(.6,-.8)$, $b=(.6,.8)$, $c=(0,-1)$ and $d=(.8,-.6)$. Starting with $(a,b,c,b,c,b,a,d)$, rotate key $i$ counterclockwise by $0.001i$ radians for zero-based $i$ to obtain distinct unit vectors. Use scalar values $(-1,-1,-1,1,-1,1,-1,-1)$ and query the first key. Use the scalar readout directly (equivalently, two opposite class scores up to scale).
+
+Enumerating all $8!$ base orders with constant effective gate 1 gives variance 0.02229 for \half{} and 0.02354 for \parity{}. At gate 0.5 the respective variances are 0.000835 and 0.000568. Changing only the gate reverses the ranking. The accompanying script computes the population variance over the complete permutation set.
+
+\section{Replication Details}
+\label{app:setup}
+\paragraph{Training.}
+Synthetic models use 1,200 Adam steps with batch size 128 and a linearly decaying learning rate from 0.012 to 0.0012. The diagonal control multiplies each state row by a key-specific sigmoid decay before adding the key--value outer product. The language ID projection uses 600 Adam steps with batch size 32, learning rate 0.005 decaying to 0.0005, and a shared learned sigmoid gate. The five final gates range from 0.658 to 0.676. Each episode trains on four support messages per language and a fifth aligned set as queries. All models use a softmax cross-entropy objective with scores multiplied by ten during training. We report unscaled scores. Seeds and checkpoints are included.
+
+\paragraph{Features.}
+For each catalog we intersect source IDs across German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese and Swedish. We lowercase, normalize to Unicode NFC, keep alphabetic runs, and join with spaces. We require at least 12 characters in every translation and eight distinct translations. We exclude duplicate normalized source IDs and any translations previously retained. GIMP contributes 2,898 groups and GTK properties 1,666. We fit sublinear character TF--IDF (lengths 2--4, minimum document frequency six), project to 96 dimensions, subtract the training mean and normalize. We assign test groups in the order in Table~\ref{tab:domains}. For language ID the learned projection is followed by unit normalization. For source ID we center features within the support set and renormalize both supports and queries.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Catalog & Groups & \half{} & \parity{} & Centroid\\
+\midrule
+Inkscape &1,552&93.19&93.20&93.56\\
+GLib &721&96.24&96.27&96.58\\
+Thunar &571&96.58&96.58&96.77\\
+KIO &667&97.17&97.19&97.37\\
+\bottomrule
+\end{tabular}
+\caption{Language ID accuracy (\%) by test catalog. A group contains eight aligned translations.}
+\label{tab:domains}
+\end{table}
+
+\paragraph{Other designs.}
+Quarter-balanced sampling rotates the four quarters and independently shuffles each interior at each pass. Orthogonal ranks use two centered Gaussian vectors, project the second off the first, sort each and add their reversals. This is an adaptation rather than a reproduction of \citet{mitchell}. The recursive control splits into consecutive halves repeatedly. At depths starting from zero it cycles through three balanced signs from the same even-parity design. In contrast, \parity{} uses the last sign at every depth below the first two. The centroid baseline sums similarities by class, equivalent to dot products with class means for these balanced episodes. Ridge uses unit regularization.
+
+\paragraph{Untrained text controls.}
+We also evaluate the 96-dimensional features directly on language ID using either four or eight aligned support groups. With eight groups and a gate of 0.5, both schedules reach approximately 91.1\% accuracy. The score variances for \half{} and \parity{} are 0.000392 and 0.000293. This checks whether the effect depends on training the projection through the memory.
+
+\paragraph{Computation.}
+We implemented the modules and derivatives in NumPy on CPU. For synthetic retrieval, propagating the query backward through the state updates avoids materializing every intermediate matrix. We check this implementation against explicit forward updates. The released scripts also test the contrast identity and low-order coverage. Sequence passes exclude reruns used to estimate variance.
+
+\section{Reproducibility Checks}
+
+The replication archive includes the matrices for all twenty trained models, episode summaries, projected features, a catalog manifest, the implementation of every competing schedule and the source for both figures. A minimal verification script checks the key contrasts directly from the supplied tables. It also compares two implementations of the block permutation, one using reshape and flip and one using the explicit four settings in Figure~\ref{fig:order}.
+
+The text benchmark comprises 8,075 distinct aligned message groups (64,600 localized strings) under the preprocessing rules above. A manifest identifies each installed GNU gettext catalog by its project metadata and SHA-256 digest. The included feature arrays permit rerunning training and evaluation even when catalog versions change. Original catalog retrieval and rights clearance for a public dataset release are outside the scope of this draft.
+
+The small-case checks enumerate all triples at lengths 8, 12 and 16 and confirm the fixed-middle counts. We verify the contrast identity on random vector-valued functions and check the match of the relative-order distributions for subsets of size $h$ at $h=3,4,5$ (up to 500 subsets per configuration). The checks supplement the proofs and do not assume that lower variance implies higher accuracy.
+\end{document}

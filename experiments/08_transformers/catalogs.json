@@ -1,0 +1,194 @@
+{
+ "gimp30:de": [
+  "gimp master",
+  "7c1e77e015a2c12f39b42f41e926cd027e1e0e6cf65fa6cec6f541540ba328b1"
+ ],
+ "gimp30:es": [
+  "gimp.master",
+  "a0884812dedf7857e911e29f9f498efddbf47336d86fe155720b825664a1c5d0"
+ ],
+ "gimp30:fr": [
+  "GIMP master",
+  "6525cd80314da0fcb4cea65c37688b4093b693aeb91d705736f3bf7caeb946f2"
+ ],
+ "gimp30:it": [
+  "gimp 2.0",
+  "acb0c38f35ba707c38245ecc4be0589f01b933b5b01797955963fa990671373c"
+ ],
+ "gimp30:nl": [
+  "GIMP 3.0",
+  "f01ac03ee4355d4822d25ef6ea4ba09662e5058fede2b76ab87004fee88ba5e4"
+ ],
+ "gimp30:pl": [
+  "gimp",
+  "ed5a89ea1d38a2f76101b11793ba2ab171d679015bf2b2800700d206466f68e6"
+ ],
+ "gimp30:pt_BR": [
+  "gimp",
+  "cb8e3ea357b9172e5076f79362a377869d56ce596207a1de6f1c88faed8a5054"
+ ],
+ "gimp30:sv": [
+  "gimp",
+  "9e63cfd9f993e11c231118bee6309f38ed0d9a0a6983a720aa12b36a0d8db49c"
+ ],
+ "gtk30-properties:de": [
+  "GTK+ master",
+  "dd0badef60114021ea7082822ecd40b74f79072f9bf6605563e5cb7c74954987"
+ ],
+ "gtk30-properties:es": [
+  "gtk+-properties.master",
+  "d177a5c407bd163b18053bd6eb7e993c6953fe757f520eea964d429c836dbfbb"
+ ],
+ "gtk30-properties:fr": [
+  "gtk+_properties HEAD",
+  "a295e7c5dc4039f1f258d479d3dd693cb0f2b85f76cfb3b80f8f6b0c1b0036ff"
+ ],
+ "gtk30-properties:it": [
+  "gtk+-properties",
+  "a5b13c3db9124e324d60e856088cbed3274d0c506af76364f8dce72b5fbb126b"
+ ],
+ "gtk30-properties:nl": [
+  "gtk+ 2.0",
+  "652616e12a98de5529165bb98d284eab4a51e6102619bbd4e6632212acdb7543"
+ ],
+ "gtk30-properties:pl": [
+  "gtk-properties",
+  "695131fc2914156ad1438dc5294e3e89d76f6fd745c6ce7b4230efc25e2cbecd"
+ ],
+ "gtk30-properties:pt_BR": [
+  "gtk+-properties",
+  "c7ed019b1891c411dc45e8ae10ee0b480e2c146f5b55783329d91f068324fbde"
+ ],
+ "gtk30-properties:sv": [
+  "gtk+ properties",
+  "44caf9c1f520d9e7e203b2ed204fc6d6108efa150bb056fe2ff05784045e0dfd"
+ ],
+ "inkscape:de": [
+  "inkscape",
+  "84beed8589880fcff8d1b9188915f9c3a4385e9ac78a5adb2d2134bad2ee38db"
+ ],
+ "inkscape:es": [
+  "Inkscape 1.4",
+  "789db08b7ba3d51bbf35dd9fd31dce376b83c5e54908ffebdc5c8906778ae9e6"
+ ],
+ "inkscape:fr": [
+  "inkscape",
+  "b037e76445f725a9ea1f9e9b0c4b05e00cd8a4690f4ffa587d7a3844141941bb"
+ ],
+ "inkscape:it": [
+  "Inkscape 1.4.0",
+  "bf3d60b9050c2e0b5c06e000c7d935a159b79152bfe9df2ed67071c7947253af"
+ ],
+ "inkscape:nl": [
+  "inkscape 1.0",
+  "dd2d115437dbda6e13780ad27fcd7cfb2c249a6fd0edb3ae8248393d6417d871"
+ ],
+ "inkscape:pl": [
+  "Inkscape 1.3",
+  "b3d6a095ec60cf8fa1a76a5a1f7a2125c54066bd280ae95265333d55c99fd4af"
+ ],
+ "inkscape:pt_BR": [
+  "pt_BR",
+  "efd4f408c1629820f276c265b592b443fae29fc12a723665b80017012de94dcf"
+ ],
+ "inkscape:sv": [
+  "inkscape",
+  "16652f11b1d400c039f35d4a8edc4fd3222164499b6e062de1965ab7da05ec65"
+ ],
+ "glib20:de": [
+  "glib master",
+  "ad868e29aa85e30a4418926032d57b7222e4a0403cee17de40be632b30a2665d"
+ ],
+ "glib20:es": [
+  "glib.master",
+  "871a0704880292b315d371f261ebfe6510fd08003441eac2b85a7ba99af26e5a"
+ ],
+ "glib20:fr": [
+  "glib master",
+  "2d0aa6897ecf0c11a4a05630ad1e7ce376742ef9dc241d651bc95de736ee6245"
+ ],
+ "glib20:it": [
+  "glib",
+  "7495849918f7f18a7dcce0fed94bda9354073c040e8cad6c06cb6c272bb40583"
+ ],
+ "glib20:nl": [
+  "glib",
+  "a2e711fb5d6c19634a63babf2fd7bc63ca516dbaf8625b7ebb140f6fe5e2b26e"
+ ],
+ "glib20:pl": [
+  "glib",
+  "6251d06ec325d51c6c4827aaacf56897dd9ccf6061f5c26070e05aa44939c33f"
+ ],
+ "glib20:pt_BR": [
+  "glib",
+  "161ed7e521b3ee605c1dd91c424035d3484deb8e68b5fb9092d3e08c89f875b5"
+ ],
+ "glib20:sv": [
+  "glib",
+  "a7dd77e78b14ee545c7e2c3faab44ec8f4fb3c2ffda4c0dc1a5f395d9b90586e"
+ ],
+ "thunar:de": [
+  "thunar.xfce-4-20",
+  "461b3ddfcef6f6ddcd291edb7d4cb930d388425b6fcd027add7e3075927660dc"
+ ],
+ "thunar:es": [
+  "thunar.xfce-4-20",
+  "8354c3573007a1224a100148a78554d878696809e95033290d4eda0ec2bee9d2"
+ ],
+ "thunar:fr": [
+  "thunar.xfce-4-20",
+  "11afee306a56f853dd76e8527d05b7c037b007a89dd6c3a18f5e5c686cbe2e0d"
+ ],
+ "thunar:it": [
+  "thunar.xfce-4-20",
+  "267e2b638a3acaa08ecfb994dc607f1a7fd892e311c4a661748f406fd590657c"
+ ],
+ "thunar:nl": [
+  "thunar.xfce-4-20",
+  "d43bc2d237116c347fc4dfb01a577060ace44677918647143bccfd6ddf35afef"
+ ],
+ "thunar:pl": [
+  "thunar.xfce-4-20",
+  "d57deb69500b5258447f0241f653694c1dc2385c32b63659631b680a0850d07c"
+ ],
+ "thunar:pt_BR": [
+  "thunar.xfce-4-20",
+  "832ace36519930ffb656d55bc7a404bdecabedf5012ddbd3336bb4f08eb09c02"
+ ],
+ "thunar:sv": [
+  "thunar.xfce-4-20",
+  "2e673d8917f8ca8e67d25c47988f27478fb9e0887521b31440d7350ac48c2a7f"
+ ],
+ "kio6:de": [
+  "kio6",
+  "d527d90e7a43ba2d3edaf65e423d39c8269bc4a4fa528fd34de5780250ab77b4"
+ ],
+ "kio6:es": [
+  "kio6",
+  "4f01424bd6786f2447de292be70ecb6264407dafd2948ec636fb0a362820a622"
+ ],
+ "kio6:fr": [
+  "kio4",
+  "995b67dc1ee15cae253fac053aefa85db2afba6c5f86345411708ec7e8d39e40"
+ ],
+ "kio6:it": [
+  "kio4",
+  "cb103a0db781bbf35e12f8b207b14cbe3fa9cad7e9509b2f8a38a61695aafca9"
+ ],
+ "kio6:nl": [
+  "",
+  "e594bc090f69899dd0fbd9eb92e5978b046fcbf4875b5af98e146e48f2933245"
+ ],
+ "kio6:pl": [
+  "kcmkio",
+  "7f0e20a43a29fe5f69690e8d5db18a726a38e7ff4491303e6ace52041119557f"
+ ],
+ "kio6:pt_BR": [
+  "kio",
+  "02bb21dc2d369e45c5b3a0daa7dbc83f8857e7ebde17c315e408533085ae9f2e"
+ ],
+ "kio6:sv": [
+  "kcmkio",
+  "37457263abfaafd1cf665a109fc19d643f90f8bf3de8a7cd6495b734cc1c0982"
+ ]
+}

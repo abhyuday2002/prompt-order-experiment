@@ -1,0 +1,18 @@
+\ProvidesPackage{aclpreview}
+\RequirePackage[margin=2.5cm,a4paper,columnsep=.6cm]{geometry}
+\RequirePackage{titlesec,times,natbib,caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{1em}
+\setlength{\bibsep}{4pt}
+\renewcommand{\bibfont}{\small}
+\titleformat{\section}{\fontsize{12}{14}\selectfont\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt}{3pt}
+\renewcommand{\maketitle}{\twocolumn[\begin{center}\fontsize{15}{18}\selectfont\bfseries\@title\par\vskip 14pt\fontsize{12}{14}\selectfont\@author\par\vskip 16pt\end{center}]}
+\renewenvironment{abstract}{\centerline{\fontsize{12}{14}\selectfont\bfseries Abstract}\vspace{4pt}\begin{list}{}{\setlength{\leftmargin}{.35cm}\setlength{\rightmargin}{.35cm}}\item\relax\small}{\end{list}}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 1pt}
+\setlength{\intextsep}{11pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
