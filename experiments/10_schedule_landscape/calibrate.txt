@@ -1,0 +1,22 @@
+Mean variance reduction (%) on held-out queries, 1000 random splits. Cells with fewer than 2n queries are skipped.
+n=10 s03-sst2: vs HALF 32.6, vs PARITY -7.7, vs Recursive 2.4, vs four random 27.1, vs held-out best -7.8
+n=10 s03-trec: vs HALF 1.2, vs PARITY -2.1, vs Recursive -0.8, vs four random 17.5, vs held-out best -3.8
+n=10 s03-subj: vs HALF -0.1, vs PARITY 54.3, vs Recursive 50.4, vs four random 65.1, vs held-out best -5.2
+n=10 q05-trec: vs HALF 4.3, vs PARITY 5.3, vs Recursive 2.9, vs four random 35.2, vs held-out best -8.8
+n=10 q05-subj: vs HALF -3.4, vs PARITY -1.1, vs Recursive 0.5, vs four random 31.9, vs held-out best -12.2
+n=10 q15-trec: vs HALF 5.3, vs PARITY -5.5, vs Recursive -2.6, vs four random 34.6, vs held-out best -5.5
+n=10 s17-sst2: vs HALF 14.5, vs PARITY -3.8, vs Recursive -14.5, vs four random 20.6, vs held-out best -14.6
+n=10 mean of 7 cells: vs HALF 8.6, vs PARITY 8.7, vs Recursive 8.1, vs four random 35.2, vs held-out best -8.2
+n=20 s03-sst2: vs HALF 33.7, vs PARITY -6.0, vs Recursive 4.0, vs four random 28.3, vs held-out best -6.2
+n=20 s03-trec: vs HALF 2.0, vs PARITY -1.2, vs Recursive 0.0, vs four random 18.2, vs held-out best -2.9
+n=20 s03-subj: vs HALF 1.0, vs PARITY 54.8, vs Recursive 50.9, vs four random 65.5, vs held-out best -3.9
+n=20 q05-subj: vs HALF -1.3, vs PARITY 0.8, vs Recursive 2.4, vs four random 33.1, vs held-out best -10.1
+n=20 q15-trec: vs HALF 6.8, vs PARITY -3.8, vs Recursive -1.0, vs four random 35.5, vs held-out best -3.9
+n=20 s17-sst2: vs HALF 16.4, vs PARITY -1.7, vs Recursive -12.3, vs four random 22.2, vs held-out best -12.7
+n=20 mean of 6 cells: vs HALF 10.7, vs PARITY 10.7, vs Recursive 10.3, vs four random 36.1, vs held-out best -6.6
+n=40 s03-sst2: vs HALF 34.2, vs PARITY -5.3, vs Recursive 4.7, vs four random 28.8, vs held-out best -5.8
+n=40 s03-trec: vs HALF 2.7, vs PARITY -0.5, vs Recursive 0.7, vs four random 18.8, vs held-out best -2.2
+n=40 s03-subj: vs HALF 1.8, vs PARITY 55.1, vs Recursive 51.3, vs four random 65.7, vs held-out best -3.2
+n=40 q05-subj: vs HALF 0.6, vs PARITY 2.9, vs Recursive 4.5, vs four random 34.5, vs held-out best -7.8
+n=40 q15-trec: vs HALF 8.0, vs PARITY -2.4, vs Recursive 0.3, vs four random 36.5, vs held-out best -2.6
+n=40 mean of 5 cells: vs HALF 10.5, vs PARITY 13.9, vs Recursive 15.2, vs four random 39.3, vs held-out best -4.3

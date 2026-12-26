@@ -1,0 +1,33 @@
+{
+ "cell": "s03-trec",
+ "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+ "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+ "task": [
+  "SetFit/TREC-QC",
+  "Question",
+  "Answer type",
+  [
+   "entity",
+   "person",
+   "place",
+   "number"
+  ]
+ ],
+ "label_ids": [
+  10404,
+  1055,
+  1379,
+  1230
+ ],
+ "seed": 61016,
+ "held": 1200,
+ "pools": [
+  999,
+  940,
+  564,
+  629
+ ],
+ "dtype": "bfloat16",
+ "batch": 1,
+ "torch": "2.16.0+cu132"
+}

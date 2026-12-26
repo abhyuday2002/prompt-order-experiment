@@ -1,0 +1,33 @@
+{
+ "cell": "q15-trec",
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+ "task": [
+  "SetFit/TREC-QC",
+  "Question",
+  "Answer type",
+  [
+   "entity",
+   "person",
+   "place",
+   "number"
+  ]
+ ],
+ "label_ids": [
+  5387,
+  1697,
+  1992,
+  1372
+ ],
+ "seed": 61016,
+ "held": 1200,
+ "pools": [
+  999,
+  940,
+  564,
+  629
+ ],
+ "dtype": "bfloat16",
+ "batch": 1,
+ "torch": "2.16.0+cu132"
+}

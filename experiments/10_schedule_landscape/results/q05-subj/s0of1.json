@@ -1,0 +1,27 @@
+{
+ "cell": "q05-subj",
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+ "task": [
+  "SetFit/subj",
+  "Text",
+  "Source",
+  [
+   "plot",
+   "review"
+  ]
+ ],
+ "label_ids": [
+  7089,
+  3395
+ ],
+ "seed": 61016,
+ "held": 1200,
+ "pools": [
+  4345,
+  4360
+ ],
+ "dtype": "bfloat16",
+ "batch": 1,
+ "torch": "2.16.0+cu132"
+}
