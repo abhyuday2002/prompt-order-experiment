@@ -1,0 +1,13 @@
+all PvR -0.7 [-3.9, 2.5] PvH -0.2 [-5.5, 5.0] RvH 0.5 [-5.1, 5.9]
+no q05-trec PvR -0.4 [-3.8, 3.0] PvH -0.0 [-5.3, 5.6] RvH 0.4 [-5.1, 6.0]
+no q15-trec PvR -1.3 [-4.9, 2.4] PvH -2.1 [-8.2, 4.0] RvH -0.8 [-7.1, 5.6]
+no either PvR -1.1 [-5.2, 2.9] PvH -2.2 [-8.5, 4.5] RvH -1.1 [-7.6, 5.4]
+no s03-subj PvR 0.5 [-3.0, 4.1] PvH 12.0 [6.8, 17.2] RvH 11.5 [6.0, 17.1]
+no s03-sst2 PvR -2.5 [-5.7, 0.8] PvH -8.4 [-15.0, -2.2] RvH -5.8 [-12.2, 0.6]
+s03-sst2 share of energy in odd-weight (reversal-antisymmetric) contrasts 0.37 PvH 37.5 ranks H P R [31, 1, 15] spread worst/best 2.23
+s03-trec share of energy in odd-weight (reversal-antisymmetric) contrasts 0.59 PvH 3.2 ranks H P R [7, 3, 4] spread worst/best 2.16
+s03-subj share of energy in odd-weight (reversal-antisymmetric) contrasts 0.84 PvH -119.0 ranks H P R [3, 16, 14] spread worst/best 5.82
+q05-trec share of energy in odd-weight (reversal-antisymmetric) contrasts 0.68 PvH -1.5 ranks H P R [9, 10, 7] spread worst/best 3.39
+q05-subj share of energy in odd-weight (reversal-antisymmetric) contrasts 0.64 PvH -2.2 ranks H P R [3, 6, 7] spread worst/best 3.03
+q15-trec share of energy in odd-weight (reversal-antisymmetric) contrasts 0.64 PvH 10.2 ranks H P R [7, 1, 3] spread worst/best 3.02
+s17-sst2 share of energy in odd-weight (reversal-antisymmetric) contrasts 0.54 PvH 17.6 ranks H P R [20, 6, 1] spread worst/best 2.44

@@ -1,0 +1,27 @@
+{
+ "cell": "s03-sst2",
+ "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+ "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+ "task": [
+  "stanfordnlp/sst2",
+  "Review",
+  "Sentiment",
+  [
+   "negative",
+   "positive"
+  ]
+ ],
+ "label_ids": [
+  3524,
+  2731
+ ],
+ "seed": 61016,
+ "held": 1200,
+ "pools": [
+  26260,
+  33221
+ ],
+ "dtype": "bfloat16",
+ "batch": 1,
+ "torch": "2.16.0+cu132"
+}

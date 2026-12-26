@@ -1,0 +1,27 @@
+{
+ "cell": "s03-subj",
+ "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+ "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+ "task": [
+  "SetFit/subj",
+  "Text",
+  "Source",
+  [
+   "plot",
+   "review"
+  ]
+ ],
+ "label_ids": [
+  5049,
+  2523
+ ],
+ "seed": 61016,
+ "held": 1200,
+ "pools": [
+  4345,
+  4360
+ ],
+ "dtype": "bfloat16",
+ "batch": 1,
+ "torch": "2.16.0+cu132"
+}

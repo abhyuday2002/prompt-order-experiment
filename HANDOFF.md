@@ -2,6 +2,26 @@
 
 26 December 2026
 
+> **Update, later on 26 December 2026.** The pretrained test recommended below has been run. Sections 1 to 10 describe the
+> project before it. Current state:
+>
+> - [Study 09](experiments/09_qwen_order), Qwen2.5 on SST-2: PARITY had 39.1% less score variance than HALF at 0.5B and
+>   9.6% at 1.5B (borderline) with 8 examples. The supplied A/B prompt left the 0.5B model at chance, so the study uses word labels.
+> - [Study 10](experiments/10_schedule_landscape), two model families and three tasks with 16 examples: PARITY, HALF and
+>   Recursive tied on average and beat four random orders by about 29%. PARITY against HALF ranged from 37.5% less
+>   variance to more than twice as much, depending on the model and task.
+> - The supported claim is that the contrast identity shows which orders cancel noise and that the best schedule depends
+>   on the model and task. PARITY is not the best schedule in general, and neither study shows an accuracy gain over HALF.
+>
+> **To do**
+>
+> 1. Paper draft: not updated. It needs both studies, the narrower claim, and related work on
+>    [Batch-ICL](https://arxiv.org/abs/2401.06469), [permutation self-consistency](https://arxiv.org/abs/2310.07712) and
+>    [PCFJudge](https://arxiv.org/abs/2603.20562).
+> 2. Test two exploratory leads on fresh data: picking a schedule from about 20 calibration queries, and predicting when
+>    HALF wins from how much of the order effect flips sign under reversal.
+> 3. Complete the thin cells of study 10, listed in its README, and add larger models.
+
 ## Start here
 
 **Research question.** When a model reads the same labeled examples in different orders, how should we spend four forward passes to estimate its average scores? How does the way the model represents position affect the answer?
@@ -160,7 +180,7 @@ See the [setup guide](README.md#quick-start) and [file index](FILE_INDEX.csv).
 
 ## Where to resume
 
-**Recommended next test, still unrun.** Use **experiments/07_order_pilot/start.ipynb** or the commands below in a separate environment with compatible PyTorch installed. The model run needs network access or cached data and weights. The pilot defaults to Qwen/Qwen2.5-0.5B-Instruct on SST-2. Its self-test checks the ordering and metric code only. No live download or device-specific behavior was verified here.
+**Recommended next test at the time of writing, since run as study 09.** Use **experiments/07_order_pilot/start.ipynb** or the commands below in a separate environment with compatible PyTorch installed. The model run needs network access or cached data and weights. The pilot defaults to Qwen/Qwen2.5-0.5B-Instruct on SST-2. Its self-test checks the ordering and metric code only. No live download or device-specific behavior was verified here.
 
 ~~~bash
 cd experiments/07_order_pilot

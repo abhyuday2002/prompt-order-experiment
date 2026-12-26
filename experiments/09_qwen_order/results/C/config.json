@@ -1,0 +1,23 @@
+{
+ "cell": "C",
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+ "shots": 16,
+ "queries": 400,
+ "starts": 2,
+ "seed": 90210,
+ "dtype": "bfloat16",
+ "batch": 1,
+ "label_ids": [
+  8225,
+  6785
+ ],
+ "torch": "2.16.0+cu132",
+ "transformers": "4.57.6",
+ "datasets": "5.0.1",
+ "fingerprints": [
+  "e7e6610fdbb3c277",
+  "c1ddc6497ec97f98"
+ ],
+ "numpy": "2.3.5"
+}

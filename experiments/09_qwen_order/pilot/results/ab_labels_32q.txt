@@ -1,0 +1,16 @@
+queries 32 starts 4
+single  V=0.10433
+iid4    V=0.02608
+pairs4  V=0.02468
+HALF    V=0.01746
+PARITY  V=0.01439
+ORBIT8  V=0.00803
+direct HALF/PARITY {'HALF': np.float64(0.01522), 'PARITY': np.float64(0.01064)}
+contrast energies x1e3 {'A': np.float64(28.78), 'B': np.float64(13.09), 'C': np.float64(10.07), 'AB': np.float64(18.94), 'AC': np.float64(9.96), 'BC': np.float64(9.43), 'ABC': np.float64(6.36)}
+PARITY reduction vs iid4: 44.8%  95% [33.1, 55.3]
+PARITY reduction vs pairs4: 41.7%  95% [24.6, 55.1]
+PARITY reduction vs HALF: 17.6%  95% [5.6, 28.2]
+single acc 0.315 pred-B rate 0.987
+HALF acc 0.312 pred-B rate 1.000
+PARITY acc 0.312 pred-B rate 1.000
+true positive-label rate 0.3125
