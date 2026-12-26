@@ -28,6 +28,18 @@ bfloat16, batch 1.
 **Stopping.** Each machine takes queries in a fixed order until 22:24 UTC on 26 December 2026. The clock, not the
 results, sets the counts. Every completed query is analyzed. No results are analyzed before that time.
 
+**Amendment, 21:42 UTC, before any result was looked at.** Five of the ten extra machines could not be started, so six
+machines share the work in two phases with these deadlines. The analysis is unchanged.
+
+| Machine | Until 21:58 | Then until 22:30 |
+|---|---|---|
+| 1 | s03-sst2 | s17-sst2 shard 0/2 |
+| 2 | s03-trec | s17-sst2 shard 1/2 |
+| 3 | s03-subj | q15-subj shard 0/2 |
+| 4 | q05-subj | q15-subj shard 1/2 |
+| 5 | q05-trec | q15-trec shard 1/2 |
+| 6 | q15-trec shard 0/2, until 22:24 | |
+
 **Primary.** Two tests, pooled over cells with equal weight: the mean over cells of log(V_PARITY / V_other), for
 other = Recursive and other = HALF. Intervals resample queries within each cell, 10,000 draws, 97.5% each. A schedule is
 better if the interval excludes zero. These are statements about these eight cells, not about all models and tasks.
