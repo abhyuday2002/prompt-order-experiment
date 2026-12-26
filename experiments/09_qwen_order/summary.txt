@@ -34,3 +34,16 @@ Accuracy %: single 89.67, half 90.88, parity 91.75, all8 91.50, recursive 92.12
 Disagreement %: single 6.28, half 3.75, parity 2.00, all8 2.50, recursive 1.75
 Accuracy PARITY minus HALF: +0.88 points [-0.25, 2.00] (95%)
 Disagreement PARITY minus HALF: -1.75 points [-4.00, 0.25] (95%)
+
+## D: Qwen2.5-1.5B-Instruct, 16 demonstrations, 400/400 queries
+V x1000: single 374.25, random4 93.56, pairs4 101.25, half 88.66, parity 72.18, all8 40.83, half_direct 89.62, parity_direct 76.77, recursive_direct 64.04
+Contrast energy x1000: A 61.57, B 42.76, C 37.94, AB 64.97, AC 41.65, BC 47.83, ABC 31.35
+PARITY vs HALF: 18.6% [12.1, 24.7] (95%)
+PARITY vs four random: 22.9% [14.9, 30.2] (95%)
+PARITY vs two reversal pairs: 28.7% [20.2, 36.3] (95%)
+PARITY vs HALF, direct estimate: 14.3% [-6.4, 31.1] (95%)
+PARITY vs Recursive, direct estimate: -19.9% [-43.1, 0.3] (95%)
+Accuracy %: single 92.91, half 94.00, parity 93.62, all8 93.62, recursive 93.62
+Disagreement %: single 3.38, half 1.50, parity 1.25, all8 1.25, recursive 1.25
+Accuracy PARITY minus HALF: -0.38 points [-1.12, 0.12] (95%)
+Disagreement PARITY minus HALF: -0.25 points [-1.25, 0.50] (95%)
