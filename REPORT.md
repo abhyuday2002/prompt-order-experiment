@@ -15,7 +15,7 @@ Every study, result and caveat. For the short version, see the [README](README.m
 
 Studies 01 to 08 are exploratory. Studies 09 and 10 had their main tests fixed before the data was collected.
 
-**Contents:** [how the project developed](#how-the-project-developed) · [how to read the measurements](#how-to-read-the-measurements) · [what the evidence supports](#what-the-evidence-supports) · [what's next](#whats-next)
+**Contents:** [how the project developed](#how-the-project-developed) · [how to read the measurements](#how-to-read-the-measurements) · [what the evidence supports](#what-the-evidence-supports) · [limits](#limits) · [what's next](#whats-next)
 
 ## How the project developed
 
@@ -192,6 +192,19 @@ The data has gaps. Qwen2.5 0.5B on TREC has 28 questions because its machine sta
 - The benefit is steadier scores. PARITY did not improve accuracy over HALF in the pretrained models.
 
 The classical design, reversal and averaging over orders are established ideas. What this project adds is the nested construction, the surviving-interaction view, the cancellation result for delta-rule memory, and measurements of when the advantage appears. [References](REFERENCES.md) lists the closest work.
+
+## Limits
+
+- **The wider test is uneven.** One combination has only 28 questions because its machine stalled, and another covers two of its four
+  answer types. Leaving either out does not change the conclusion.
+- **Seven combinations is few**, and one of them (SmolLM2 360M on SUBJ) drives HALF's side of the tie. Without it, PARITY is 12% better
+  on average.
+- **The models are small**, 360 million to 1.7 billion parameters. I have not tested larger ones.
+- **The README's "first test" figure averages two very different results**, a 39% and a 10% advantage over HALF.
+- **Accuracy was not measured for four random orders**, so I can't say that planning improves accuracy over random shuffles.
+- **The ingredients are not new.** Mirrored orders and this kind of balanced design are established, and others average over
+  example orders too. See [related work](REFERENCES.md).
+- **Only use this when order carries no meaning.** Don't shuffle a conversation or a timeline.
 
 ## What's next
 

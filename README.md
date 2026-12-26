@@ -1,81 +1,51 @@
-# Shuffle the examples in an AI prompt and its answer can change. Which four shuffles should you average?
+# Does the order of examples change an AI's answer?
 
-**Planned shuffles beat random ones, but no single plan always wins.** I designed one called PARITY. It looked like a
-clear winner in my first test, then only tied with a simpler plan in a wider one.
+**Yes, often.** I shuffled the examples in a prompt, and the AI changed its answer on **38% of questions**.
 
-| Wobble left after averaging four orders | First test | Wider test |
-|---|---|---|
-| Four random orders | 100% | 100% |
-| HALF, a simpler plan | 65% | 71% |
-| **PARITY, my plan** | **48%** | **71%** |
+Then I tested a fix: ask four times with the examples in different orders, and average the answers.
 
-"Wobble" is how much the model's score still depends on the luck of the shuffle. Lower is better. I report both tests,
-and found a likely reason why the winner changes.
+## An example
 
-*New here? The next few sections need no background. [Technical details](#technical-details) start further down.*
+You can teach an AI a task by showing it a few solved examples first:
 
-## What it looks like
+> not a good movie → **negative**<br>
+> the film grows on you → **positive**<br>
+> *...six more like these...*
+>
+> and the lesson, in the end, is nothing new → **?**
 
-You can teach a language model a task by putting a few solved examples in front of your question. The order of those
-examples shouldn't matter, but it does.
+The right answer is *negative*. Now watch what happens when I only move the eight examples around:
 
-Here the model has to say whether this film review is positive or negative: *"and the lesson, in the end, is nothing new."*
-It sees the same eight examples every time.
+![The same eight examples in four orders. The AI answers negative, negative, positive, negative. The average is negative](figures/orders.png)
 
-![Four orders of the same eight examples. The model answers negative, negative, positive, negative, with a 47%, 12%, 84% and 38% chance of positive. The average is 44% positive, so negative](figures/orders.png)
+One order fooled it. The average of all four got it right. (I picked a clear example. Averaging doesn't always fix it.)
 
-One order gets it wrong with 84% confidence. Averaging the four gets it right, though only just. I picked this example because
-it shows the problem clearly. Averaging doesn't always rescue the answer.
+## Which four orders should you use?
 
-**How common is this?** In the wider test, reordering the same 16 examples changed the answer for **38% of questions**, on
-average across seven combinations of model and task.
+There are far too many orders to try them all, so I compared three ways to choose four:
 
-**Why it matters:** a system that sorts messages, flags content or grades answers this way can change its mind for no
-good reason. Averaging over every possible order would fix that, but 16 examples have about 21 trillion orders.
-You can afford maybe four.
+- **Random:** shuffle four times and hope for the best.
+- **A simple plan (HALF):** one shuffle, the same shuffle backwards, and both again with the halves swapped.
+- **My plan (PARITY):** move blocks of examples around so each order balances out the others. That's the picture above.
 
-## The idea
+A good choice gives nearly the same answer whichever shuffle you start from. I call the leftover luck "wobble".
 
-Four random shuffles can all lean the same way by bad luck. A planned set can be built so that the leanings cancel.
+## What I found
 
-- **HALF** uses a shuffle, its mirror image, the same shuffle with its halves swapped, and the mirror image of that.
-- **PARITY** starts from a shuffle too. It has three possible moves: swap the halves, swap the quarters inside each half,
-  or reverse each quarter. Each new order makes exactly two of them. The picture above shows the result.
+![First test: random 100%, simple plan 65%, my plan 48%. Wider test: random 100%, simple plan 71%, my plan 71%](figures/results.png)
 
-Both cost the same: the model reads the examples four times.
+- **Planning beats luck.** Both plans had about 29% less wobble than random in the wider test, for the same cost.
+- **My plan won the first test, then only tied** when I tried more AI models and more tasks.
+- **There's no best plan for everything.** Mine was steadier in some cases, and the simple one was much steadier in another.
 
-## What happened
-
-![Bar charts of wobble left, with four random orders at 100%. First test: two mirrored pairs 90%, HALF 65%, PARITY 48%. Wider test: 79%, 71%, 71%](figures/results.png)
-
-- **Planning helps.** In the wider test, both plans left about 29% less wobble than four random orders, for the same cost.
-- **PARITY won the first test**, clearly on one model and only just on the other.
-- **In the wider test it tied with HALF.** More models and more tasks removed the advantage.
-- **Accuracy is a separate story.** Averaging four orders beat using one by about 3 points. Which plan
-  you use made no clear difference.
-
-## Why there is no single winner
-
-![PARITY compared with HALF on seven combinations. PARITY is steadier on four, two are too close to call, and HALF is much steadier on one](figures/winner.png)
-
-The tie hides large differences. PARITY was steadier on four combinations, and HALF was more than twice as steady on one.
-
-A likely reason is that models are sensitive to order in different ways. HALF includes each order's mirror image, so it
-cancels any lean that flips when the examples are read backwards. It won where that kind of lean was strongest. PARITY cancels
-a different mix.
-
-I noticed this after seeing the results, so it is a likely explanation, not a proven one.
+**In short:** if the order of your examples shouldn't matter, don't trust a single order. Average a few planned ones.
 
 ---
 
 ## Technical details
 
-**Question.** For exchangeable in-context examples, which four permutations give the lowest-variance estimate of the
-model's mean score over all permutations?
-
-**Method.** Draw a uniformly random base order and apply a fixed set of position maps to it. Reset the model for each pass, average
-the class scores, then take the argmax. Every order is uniform on its own, so all the schedules here are unbiased for the same
-mean and differ only in variance. In code, using [`orders.py`](experiments/06_beyond_reversal/orders.py):
+**Method.** Draw a random base order, apply four fixed position maps, average the class scores, take the argmax. Every schedule here is
+unbiased for the mean over all orders, so they differ only in variance ("wobble").
 
 ```python
 base = rng.permutation(len(examples))          # length divisible by 4
@@ -84,67 +54,35 @@ scores = [score([examples[i] for i in base[p]], query)
 answer = np.mean(scores, axis=0).argmax()
 ```
 
-**Why some orders cancel.** Treat the three moves as on/off switches, which gives eight orders. The variance of any balanced
-four-order half equals the variance of all eight plus the energy of one leftover interaction. HALF leaves the interaction between
-the last two switches, PARITY leaves the three-way one. So PARITY wins exactly when the three-way interaction is smaller. With 16
-examples and four switches, sixteen passes score 35 different four-order schedules at once.
+**Main tests against HALF, planned before seeing the results:**
 
-| | First test ([study 09](experiments/09_qwen_order)) | Wider test ([study 10](experiments/10_schedule_landscape)) |
+| PARITY compared with HALF | Variance reduction, 97.5% interval | Verdict |
 |---|---|---|
-| Models | Qwen2.5 0.5B and 1.5B | Qwen2.5 0.5B and 1.5B, SmolLM2 360M and 1.7B |
-| Tasks | SST-2 | SST-2, TREC, SUBJ |
-| Examples per prompt | 8 (16 as a secondary test) | 16 |
-| Questions | 800 per model | 1,725 in total, 28 to 620 per combination |
-| Random starts per question | 2 | 2 |
+| First test, Qwen2.5 0.5B | 39.1% [32.2, 45.6] | PARITY better |
+| First test, Qwen2.5 1.5B | 9.6% [0.1, 18.2] | PARITY better, borderline |
+| Wider test, 7 model and task pairs | -0.2% [-5.5, 5.1] | No difference found |
 
-**The main tests were committed before the results were seen:**
+The wider test used Qwen2.5 and SmolLM2 (360M to 1.7B parameters) on SST-2, TREC and SUBJ. Its average hides big differences:
 
-| Planned test | PARITY's variance reduction, 97.5% interval | Verdict |
-|---|---|---|
-| Against HALF, Qwen2.5 0.5B | 39.1% [32.2, 45.6] | PARITY better |
-| Against HALF, Qwen2.5 1.5B | 9.6% [0.1, 18.2] | PARITY better, borderline |
-| Against HALF, seven combinations | -0.2% [-5.5, 5.1] | No difference found |
-| Against Recursive, seven combinations | -0.7% [-3.9, 2.4] | No difference found |
+![PARITY compared with HALF on seven model and task pairs. PARITY is steadier on four, two are too close to call, and HALF is much steadier on one](figures/winner.png)
 
-Recursive is a third planned schedule. With 8 examples it is the same as PARITY.
+**Good to know**
+- The 38% counts questions where at least one of 16 orders gave a different answer, averaged over the seven pairs in the wider test.
+- Averaging four orders was about 3 points more accurate than using one. The choice between the two plans made no clear difference to accuracy.
+- The wider test's other main comparison, with a third plan called Recursive, also [found no difference](REPORT.md#12-wider-test-35-schedules-four-models-three-tasks).
+- The models are small and seven pairs is few. Some pairs have little data.
+- Averaging over orders is not a new idea. See [related work](REFERENCES.md) and the full list of [limits](REPORT.md#limits).
 
-**Where it started.** The project began with small models trained from scratch. On a memory model holding 128 facts, PARITY had 31.7% less
-variance than HALF and was 0.96 points more accurate. On small Transformers the advantage fell from about 9.3% to
-1.3-1.6% when attention was made to favor nearby items. Both are in the [full report](REPORT.md).
-
-**What a careful reader should know**
-- **The wider test is uneven.** One combination has only 28 questions because its machine stalled, and another covers two of its four
-  answer types. Leaving either out does not change the conclusion.
-- **Seven combinations is few**, and one of them (SmolLM2 360M on SUBJ) drives HALF's side of the tie. Without it, PARITY is 12% better
-  on average.
-- **The models are small**, 360 million to 1.7 billion parameters. I have not tested larger ones.
-- **"First test" averages two very different results**, 39% and 10%.
-- **Accuracy was not measured for four random orders**, so I can't say that planning improves accuracy over random shuffles.
-- **The ingredients are not new.** Mirrored orders and this kind of balanced design are established, and others average over
-  example orders too. See [related work](REFERENCES.md).
-- **Only use this when order carries no meaning.** Don't shuffle a conversation or a timeline.
-
-**Dig further**
-
-| File | What's in it |
-|---|---|
-| [REPORT.md](REPORT.md) | The whole project, from the first memory experiments to the wider test |
-| [experiments/](experiments) | All ten studies, with code, results and a guide |
-| Plans: [first test](experiments/09_qwen_order/PROTOCOL.md), [wider test](experiments/10_schedule_landscape/PROTOCOL.md) | What I decided before seeing the results, and the changes made along the way |
-| [Paper draft](papers/Beyond_Reversal.pdf) | An early draft with the proofs. It predates both tests above and still needs updating |
+**Read more:** [full report](REPORT.md) · [all ten studies](experiments) · plans for the [first](experiments/09_qwen_order/PROTOCOL.md) and
+[wider](experiments/10_schedule_landscape/PROTOCOL.md) test · [paper draft](papers/Beyond_Reversal.pdf) (early, not yet updated)
 
 ## Run it yourself
-No GPU needed; everything here ran on CPUs. Use Python 3.12.
+Python 3.12, no GPU needed.
 ```bash
 pip install -r requirements-cpu.txt
-python verify.py                 # check the original files and re-check the saved results
-python figures/draw.py           # redraw the figures above
+python verify.py                 # check the saved results
+python figures/draw.py           # redraw the figures
 ```
-To recompute the two main tests from the saved model scores:
-```bash
-(cd experiments/09_qwen_order && python analyze.py)
-(cd experiments/10_schedule_landscape && python analyze.py)
-```
-Collecting new scores also needs `torch`, `datasets` and `transformers>=4.45,<5`. The commands are in each study's folder.
+To run the models again, follow the steps in each study's folder.
 
 Built with AI assistance (ChatGPT and Claude Code).

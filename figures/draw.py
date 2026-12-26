@@ -102,25 +102,23 @@ def wider_test():
 
 def results(first, wider):
     mean = lambda v: math.exp(sum(map(math.log, v)) / len(v))
-    rows = [("random", "Four random orders"), ("pairs", "Two mirrored pairs"), ("half", "HALF"), ("parity", "PARITY")]
-    fig, axes = plt.subplots(1, 2, figsize=(8.8, 3.3), layout="constrained", sharey=True)
+    rows = [("random", "Random"), ("half", "Simple plan (HALF)"), ("parity", "My plan (PARITY)")]
+    fig, axes = plt.subplots(1, 2, figsize=(8.8, 2.5), layout="constrained", sharey=True)
     for ax, data, title in [(axes[0], first, "First test: 2 models, 1 task"), (axes[1], wider, "Wider test: 4 models, 3 tasks")]:
         for y, (key, _) in enumerate(rows):
             points = data.get(key, [])
             value = mean(points) if points else 100
             ax.barh(y, value, height=0.5, color=BLUE if key == "parity" else GREY, zorder=2)
-            ax.scatter(points, [y] * len(points), s=22, color="white", edgecolor=INK, linewidth=1, zorder=4)
-            ax.text(168, y, f"{value:.0f}%", ha="right", va="center", fontsize=11, fontweight="bold", color=INK)
+            ax.text(128, y, f"{value:.0f}%", ha="right", va="center", fontsize=11, fontweight="bold", color=INK)
             print(title, key, round(value, 1), [round(p) for p in points])
-        ax.set_xlim(-2, 170)
+        ax.set_xlim(-2, 130)
         ax.set_xticks([0, 50, 100], ["0%", "50%", "100%"], color=MUTED)
         ax.set_yticks(range(len(rows)), [r[1] for r in rows], color=INK)
         ax.grid(axis="x", color=GRID, lw=0.8, zorder=0)
         ax.set_title(title, loc="left", fontsize=11, color=INK)
         clean(ax)
     axes[0].invert_yaxis()
-    fig.suptitle("Wobble left after four readings (four random orders = 100%, lower is better)", x=0.01, ha="left", fontsize=12.5, color=INK)
-    fig.supxlabel("Circles are the separate model and task combinations.", x=0.01, ha="left", fontsize=9, color=MUTED)
+    fig.suptitle("How much the answer still wobbles (lower is better)", x=0.01, ha="left", fontsize=12.5, color=INK)
     save(fig, "results.png")
 
 
