@@ -37,7 +37,7 @@ def main():
     rng=np.random.default_rng(7); lines=[]; say=lambda s:(print(s),lines.append(s))
     for cell,(name,shots,total) in CELLS.items():
         fs=sorted((HERE/'results'/cell).glob('q*.npz'))
-        if not fs: continue
+        if len(fs)<total: print(cell,"incomplete, skipped"); continue
         D=[np.load(f) for f in fs]; x=np.stack([d['logits'] for d in D]).astype(float); y=np.array([int(d['label']) for d in D])
         Q=len(y); B=rng.integers(Q,size=(10000,Q)); e,E=estimates(x)
         say(f"\n## {cell}: {name.split('/')[-1]}, {shots} demonstrations, {Q}/{total} queries"+('' if Q==total else ' UNFINISHED'))
