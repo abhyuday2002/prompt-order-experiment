@@ -85,4 +85,7 @@ python figures/draw.py           # redraw the figures
 ```
 To run the models again, follow the steps in each study's folder.
 
+Code and results are under the [MIT License](LICENSE). The paper drafts (everything in `papers/`, and any other PDF) are not
+covered by it, and all rights to them are reserved.
+
 Built with AI assistance (ChatGPT and Claude Code).
